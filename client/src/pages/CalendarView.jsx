@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CalendarDaysIcon, ClockIcon, BuildingOfficeIcon, ExternalLinkIcon, InformationCircleIcon, ArrowPathIcon } from '@heroicons/react/24/outline';
+import { CalendarDaysIcon, ClockIcon, BuildingOfficeIcon, ArrowTopRightOnSquareIcon, InformationCircleIcon, ArrowPathIcon } from '@heroicons/react/24/outline';
 import { useAppDispatch, useAppSelector } from '../hooks/redux';
 import { fetchCompanies } from '../store/features/companies/companiesSlice';
 import { cn, formatDate, formatTime, getStatusBadge, getStatusLabel } from '../utils/format';
@@ -88,11 +88,11 @@ export default function CalendarView() {
 
         <div className="p-4">
           <div className="grid grid-cols-7 gap-0.5 mb-2">
-            ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach(day => (
+            {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
               <div key={day} className="text-center text-xs font-medium text-gray-500 dark:text-gray-400 py-2">
                 {day}
               </div>
-            ))
+            ))}
           </div>
 
           <div className="grid grid-cols-7 gap-0.5">
@@ -210,7 +210,7 @@ export default function CalendarView() {
                       className="btn-ghost p-2 flex-shrink-0"
                       title="Open portal"
                     >
-                      <ExternalLinkIcon className="h-5 w-5" />
+                      <ArrowTopRightOnSquareIcon className="h-5 w-5" />
                     </a>
                   )}
                 </div>

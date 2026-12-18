@@ -192,7 +192,13 @@ function SidebarContent() {
           <NavLink
             key={item.name}
             to={item.href}
-            onClick={() => dispatch(closeMobileMenu())}
+            onClick={(e) => {
+              dispatch(closeMobileMenu());
+              if (item.external) {
+                e.preventDefault();
+                handlePortalClick(e);
+              }
+            }}
             className={({ isActive }) =>
               `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                 isActive
@@ -200,7 +206,6 @@ function SidebarContent() {
                   : 'text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700'
               }`
             }
-            onClick={item.external ? handlePortalClick : undefined}
           >
             <item.icon className="h-5 w-5 flex-shrink-0" aria-hidden="true" />
             {sidebarOpen && <span>{item.name}</span>}

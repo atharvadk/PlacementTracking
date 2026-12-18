@@ -113,7 +113,8 @@ export default function Settings() {
               </select>
               <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
                 Used for calendar events and reminders
-              </p            </div>
+              </p>
+            </div>
 
             <button type="submit" className="btn-primary gap-2" disabled={saving}>
               {saving ? (
@@ -165,7 +166,7 @@ export default function Settings() {
             <div className="space-y-2 text-sm text-gray-600 dark:text-gray-400">
               <div className="flex items-center gap-2 p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
                 <InformationCircleIcon className="h-5 w-5 text-primary-600 dark:text-primary-400 flex-shrink-0" />
-                <span>Events created: "Placement Drive: {Company Name}"</span>
+                <span>Events created: "Placement Drive: &#123;Company Name&#125;"</span>
               </div>
               <div className="flex items-center gap-2 p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
                 <BellIcon className="h-5 w-5 text-primary-600 dark:text-primary-400 flex-shrink-0" />
