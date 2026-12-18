@@ -12,6 +12,7 @@ import CompanyDetail from './pages/CompanyDetail';
 import AddCompany from './pages/AddCompany';
 import CalendarView from './pages/CalendarView';
 import Settings from './pages/Settings';
+import { AuthErrorHandler } from './components/ErrorBoundary';
 
 function ProtectedRoute({ children }) {
   const { isAuthenticated, isLoading } = useAppSelector((state) => state.auth);
@@ -67,7 +68,9 @@ export default function App() {
   }, [dispatch, isAuthenticated]);
 
   return (
-    <Routes>
+    <>
+      <AuthErrorHandler />
+      <Routes>
       <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
       <Route
         element={<ProtectedRoute><Layout /></ProtectedRoute>}
@@ -82,5 +85,6 @@ export default function App() {
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
+    </>
   );
 }
