@@ -65,7 +65,7 @@ export const dashboardQueryValidation = [
   query('status').optional().isIn(['active', 'rejected', 'selected']),
   query('type').optional().isIn(['oncampus', 'offcampus']),
   query('page').optional().isInt({ min: 1 }),
-  query('limit').optional().isInt({ min: 1, max: 50 }),
+  query('limit').optional().isInt({ min: 1, max: 200 }),
   query('sort').optional().isIn(['createdAt', 'driveDate', 'name', 'updatedAt']),
   query('order').optional().isIn(['asc', 'desc']),
   validate

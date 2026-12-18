@@ -2,8 +2,13 @@ import { format, formatDistanceToNow, isToday, isTomorrow, isPast, parseISO } fr
 
 export const formatDate = (date, pattern = 'MMM d, yyyy') => {
   if (!date) return 'Not set';
-  const d = typeof date === 'string' ? parseISO(date) : date;
-  return format(d, pattern);
+  try {
+    const d = typeof date === 'string' ? parseISO(date) : date;
+    if (isNaN(d.getTime())) return 'Invalid date';
+    return format(d, pattern);
+  } catch {
+    return 'Invalid date';
+  }
 };
 
 export const formatTime = (time) => {
@@ -17,16 +22,26 @@ export const formatTime = (time) => {
 
 export const formatDateTime = (date, time) => {
   if (!date) return 'Not scheduled';
-  const d = typeof date === 'string' ? parseISO(date) : date;
-  let result = format(d, 'MMM d, yyyy');
-  if (time) result += ` at ${formatTime(time)}`;
-  return result;
+  try {
+    const d = typeof date === 'string' ? parseISO(date) : date;
+    if (isNaN(d.getTime())) return 'Invalid date';
+    let result = format(d, 'MMM d, yyyy');
+    if (time) result += ` at ${formatTime(time)}`;
+    return result;
+  } catch {
+    return 'Invalid date';
+  }
 };
 
 export const getRelativeTime = (date) => {
   if (!date) return '';
-  const d = typeof date === 'string' ? parseISO(date) : date;
-  return formatDistanceToNow(d, { addSuffix: true });
+  try {
+    const d = typeof date === 'string' ? parseISO(date) : date;
+    if (isNaN(d.getTime())) return '';
+    return formatDistanceToNow(d, { addSuffix: true });
+  } catch {
+    return '';
+  }
 };
 
 export const getStatusBadge = (status) => {
@@ -62,16 +77,26 @@ export const getStatusLabel = (status) => {
 
 export const isDriveUpcoming = (driveDate) => {
   if (!driveDate) return false;
-  const d = typeof driveDate === 'string' ? parseISO(driveDate) : driveDate;
-  return !isPast(d);
+  try {
+    const d = typeof driveDate === 'string' ? parseISO(driveDate) : driveDate;
+    if (isNaN(d.getTime())) return false;
+    return !isPast(d);
+  } catch {
+    return false;
+  }
 };
 
 export const isDriveThisWeek = (driveDate) => {
   if (!driveDate) return false;
-  const d = typeof driveDate === 'string' ? parseISO(driveDate) : driveDate;
-  const now = new Date();
-  const weekLater = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
-  return d >= now && d <= weekLater;
+  try {
+    const d = typeof driveDate === 'string' ? parseISO(driveDate) : driveDate;
+    if (isNaN(d.getTime())) return false;
+    const now = new Date();
+    const weekLater = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+    return d >= now && d <= weekLater;
+  } catch {
+    return false;
+  }
 };
 
 export const cn = (...classes) => {
