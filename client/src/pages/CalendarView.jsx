@@ -112,8 +112,8 @@ export default function CalendarView() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div className="flex min-h-[calc(100dvh-7rem)] flex-col gap-4">
+      <div className="flex shrink-0 flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Calendar View</h1>
           <p className="text-gray-500 dark:text-gray-400 mt-1">
@@ -143,8 +143,8 @@ export default function CalendarView() {
         </div>
       )}
 
-      <div className="card">
-        <div className="p-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
+      <div className="card flex h-[clamp(360px,calc(100dvh-14rem),760px)] min-h-0 flex-col sm:h-[clamp(360px,calc(100dvh-12rem),760px)]">
+        <div className="flex shrink-0 items-center justify-between border-b border-gray-200 p-3 dark:border-gray-700 sm:p-4">
           <button onClick={prevMonth} className="btn-ghost p-2" aria-label="Previous month">
             <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -158,18 +158,18 @@ export default function CalendarView() {
           </button>
         </div>
 
-        <div className="p-4">
-          <div className="grid grid-cols-7 gap-0.5 mb-2">
+        <div className="flex min-h-0 flex-1 flex-col p-2 sm:p-3">
+          <div className="mb-1 grid shrink-0 grid-cols-7 grid-rows-1 gap-0.5 sm:mb-2">
             {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
-              <div key={day} className="text-center text-xs font-medium text-gray-500 dark:text-gray-400 py-2">
+              <div key={day} className="py-1 text-center text-xs font-medium text-gray-500 dark:text-gray-400 sm:py-2">
                 {day}
               </div>
             ))}
           </div>
 
-          <div className="grid grid-cols-7 gap-0.5">
+          <div className="grid min-h-0 flex-1 grid-cols-7 grid-rows-6 gap-0.5">
             {[...Array(firstDay)].map((_, i) => (
-              <div key={`empty-${i}`} className="aspect-square" />
+              <div key={`empty-${i}`} className="min-h-0 min-w-0" />
             ))}
 
             {[...Array(daysInMonth)].map((_, i) => {
@@ -183,33 +183,38 @@ export default function CalendarView() {
                   key={day}
                   onClick={() => events.length > 0 && setSelectedEvent({ date: dateKey, events })}
                   className={cn(
-                    'relative aspect-square p-1 rounded-lg transition-colors text-left',
+                    'relative min-h-0 min-w-0 rounded-md p-1 text-left transition-colors sm:p-1.5',
                     isCurrentDay ? 'bg-primary-100 dark:bg-primary-900/30' : 'hover:bg-gray-100 dark:hover:bg-gray-800',
                     events.length > 0 && 'cursor-pointer'
                   )}
+                  aria-label={`${formatDate(dateKey)}${events.length ? `, ${events.length} scheduled ${events.length === 1 ? 'drive' : 'drives'}` : ''}`}
                 >
                   <span className={cn(
-                    'text-sm font-medium',
+                    'text-xs font-medium sm:text-sm',
                     isCurrentDay ? 'text-primary-700 dark:text-primary-300' : 'text-gray-900 dark:text-white'
                   )}>
                     {day}
                   </span>
                   {events.length > 0 && (
-                    <div className="mt-1 space-y-1 max-h-[120px] overflow-y-auto">
-                      {events.slice(0, 3).map((event) => (
-                        <div
-                          key={event._id}
-                          className="text-xs p-1 rounded bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 truncate"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          {event.name}
-                        </div>
-                      ))}
-                      {events.length > 3 && (
-                        <div className="text-xs text-center text-gray-500 dark:text-gray-400">
-                          +{events.length - 3} more
-                        </div>
-                      )}
+                    <div className="mt-0.5 sm:mt-1">
+                      <span className="block text-[10px] font-medium text-primary-700 dark:text-primary-300 sm:hidden">
+                        {events.length} {events.length === 1 ? 'drive' : 'drives'}
+                      </span>
+                      <div className="hidden max-h-[calc(100%-1.5rem)] space-y-1 overflow-y-auto sm:block">
+                        {events.slice(0, 3).map((event) => (
+                          <div
+                            key={event._id}
+                            className="truncate rounded bg-primary-100 p-1 text-xs text-primary-700 dark:bg-primary-900/30 dark:text-primary-300"
+                          >
+                            {event.name}
+                          </div>
+                        ))}
+                        {events.length > 3 && (
+                          <div className="text-center text-xs text-gray-500 dark:text-gray-400">
+                            +{events.length - 3} more
+                          </div>
+                        )}
+                      </div>
                     </div>
                   )}
                 </button>

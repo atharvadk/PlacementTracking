@@ -87,6 +87,14 @@
 - [x] Built the client and checked the login/dashboard in a browser using a local mock API: selecting a date showed its drive, empty dates showed the empty state, mobile navigation opened/closed, and 390px layout had no horizontal overflow.
 - [ ] Verify appearance and real Calendar data in the authenticated production-like environment.
 
+### Current Worktree: Calendar Viewport and Mobile Drawer
+- [x] Sized the monthly calendar to the available viewport height and divided the grid into six equal week rows, avoiding width-driven oversized day cells.
+- [x] Kept mobile calendar cells compact with a drive count while retaining full company labels and the event-details modal on wider screens.
+- [x] Added an opaque surface to the mobile/tablet drawer and reduced the backdrop dimming so navigation remains readable over the page.
+- [x] Removed click propagation blocking from calendar event labels so selecting a visible drive opens its date's details modal.
+- [x] Browser-verified with mocked API data: calendar fits at 1280x800 desktop, 390x844 phone, and 820x1024 tablet; month navigation and a two-drive modal work; drawer surface and navigation are visible at phone/tablet sizes without horizontal overflow.
+- [ ] Verify the calendar and drawer on real devices, with the user's active theme and live company data.
+
 ## 📋 In Progress
 - [ ] Test end-to-end flow with live Google OAuth (login → add company → Calendar sync and revoke/reconnect)
 
@@ -120,6 +128,7 @@
 | Drive date submitted without working Calendar access | Check access in the client and enforce it in the server before persisting a dated create or schedule change |
 | College Portal and Settings both highlighted | Render College Portal as an external anchor, not a route link |
 | Missing or broken Google profile photo | Use a shared UserAvatar with a standard icon fallback; keep the prior stored photo when Google returns no photo |
+| Calendar grid exceeded viewport height and mobile drawer was hard to read | Use viewport-bounded calendar rows and give the drawer an opaque surface with a lighter backdrop; allow drive-label clicks to open event details |
 
 ## 🚀 Next Steps
 1. Test complete flow with live Google OAuth: login → add company/date → check Calendar sync → revoke and reconnect access

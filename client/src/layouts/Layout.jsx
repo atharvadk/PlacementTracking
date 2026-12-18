@@ -47,7 +47,7 @@ export default function Layout() {
             leaveFrom="opacity-100"
             leaveTo="opacity-0"
           >
-            <div className="fixed inset-0 bg-gray-900/80" />
+            <div className="fixed inset-0 bg-black/30 dark:bg-black/45" />
           </Transition.Child>
 
           <div className="fixed inset-0 flex">
@@ -60,7 +60,7 @@ export default function Layout() {
               leaveFrom="translate-x-0"
               leaveTo="-translate-x-full"
             >
-              <Dialog.Panel className="relative mr-16 flex w-full max-w-xs flex-1">
+              <Dialog.Panel className="relative mr-16 flex w-full max-w-xs flex-1 bg-[#fbfaf7] shadow-xl dark:bg-gray-900">
                 <Transition.Child
                   as={Fragment}
                   enter="ease-in-out duration-300"
