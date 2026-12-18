@@ -33,11 +33,12 @@ export default function Layout() {
     }
   };
 
+  const DEFAULT_PORTAL_URL = 'https://tpo.vierp.in/';
+
   const handlePortalClick = (e) => {
-    if (collegePortalUrl) {
-      e.preventDefault();
-      window.open(collegePortalUrl, '_blank', 'noopener,noreferrer');
-    }
+    const url = collegePortalUrl || DEFAULT_PORTAL_URL;
+    e.preventDefault();
+    window.open(url, '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -170,12 +171,12 @@ function SidebarContent() {
   const { collegePortalUrl } = useAppSelector((state) => state.auth);
   const dispatch = useAppDispatch();
   const { sidebarOpen } = useAppSelector((state) => state.ui);
+  const DEFAULT_PORTAL_URL = 'https://tpo.vierp.in/';
 
   const handlePortalClick = (e) => {
-    if (collegePortalUrl) {
-      e.preventDefault();
-      window.open(collegePortalUrl, '_blank', 'noopener,noreferrer');
-    }
+    const url = collegePortalUrl || DEFAULT_PORTAL_URL;
+    e.preventDefault();
+    window.open(url, '_blank', 'noopener,noreferrer');
   };
 
   return (

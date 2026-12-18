@@ -15,10 +15,12 @@ import { updateProfile } from '../store/features/auth/authSlice';
 import { cn } from '../utils/format';
 import toast from 'react-hot-toast';
 
+const DEFAULT_PORTAL_URL = 'https://tpo.vierp.in/';
+
 export default function Settings() {
   const dispatch = useAppDispatch();
   const { user } = useAppSelector((state) => state.auth);
-  const [portalUrl, setPortalUrl] = useState(user?.collegePortalUrl || '');
+  const [portalUrl, setPortalUrl] = useState(user?.collegePortalUrl || DEFAULT_PORTAL_URL);
   const [timezone, setTimezone] = useState(user?.timezone || 'Asia/Kolkata');
   const [saving, setSaving] = useState(false);
 

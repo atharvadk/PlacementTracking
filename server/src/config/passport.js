@@ -29,7 +29,7 @@ export const configurePassport = (passport) => {
           'https://www.googleapis.com/auth/calendar.events'
         ],
         accessType: 'offline',
-        prompt: 'consent'
+        prompt: 'select_account'
       },
       async (accessToken, refreshToken, profile, done) => {
         try {

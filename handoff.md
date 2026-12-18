@@ -42,10 +42,16 @@
 - [x] Verified server syntax is valid
 - [x] Dependencies installed for both server and client
 
+### Commit 4: Runtime Fixes & Error Handling (63276fe, c99f461, c118ce5)
+- [x] Excluded auth routes from rate limiter (prevents "too many requests" on OAuth)
+- [x] Fixed ENCRYPTION_KEY validation to load after dotenv
+- [x] Specified `placement_tracker` database in MongoDB URI
+- [x] Fixed infinite auth refresh loop by skipping retry for /auth/* endpoints
+- [x] Added AuthErrorHandler component with toast notifications
+- [x] Proper error handling for auth failures (redirects to login)
+
 ## 📋 In Progress
-- [ ] Configure Google OAuth credentials
-- [ ] Set up MongoDB connection
-- [ ] Test end-to-end flow
+- [ ] Test end-to-end flow (login → add company → calendar sync)
 
 ## 🏗️ Architecture Decisions
 - **Auth**: Google OAuth only (no email/password)
@@ -65,17 +71,14 @@
 | Wrong import paths | Fixed to ../../../services/api |
 | Missing heroicon | Replaced ExternalLinkIcon with ArrowTopRightOnSquareIcon |
 | fetchUpcomingDrives not exported | Imported from companiesSlice instead |
+| Rate limiter blocking OAuth | Skip /api/auth/* routes in limiter |
+| ENCRYPTION_KEY validation too early | Lazy-load validation in encrypt/decrypt |
+| Wrong MongoDB database | Added `/placement_tracker` to URI |
+| Infinite 401 refresh loop | Skip retry for all /auth/* endpoints |
+| No UI error feedback | Added AuthErrorHandler with toast notifications |
 
 ## 🚀 Next Steps
-1. Create `.env` files from `.env.example` with your credentials
-2. Start MongoDB: `mongod` or use MongoDB Atlas
-3. Configure Google OAuth in Google Cloud Console:
-   - Authorized redirect URI: `http://localhost:5000/api/auth/google/callback`
-   - Scopes: profile, email, https://www.googleapis.com/auth/calendar.events
-4. Run dev servers:
-   - Terminal 1: `cd server && npm run dev`
-   - Terminal 2: `cd client && npm run dev`
-5. Test complete flow: login → add company → add rounds → check calendar sync
+1. Test complete flow: login → add company → add rounds → check calendar sync
 
 ## 📦 Environment Variables Needed
 ### Server (.env)
@@ -114,6 +117,9 @@ npm run lint     # Run ESLint
 
 ## 📁 Git Commit History
 ```
+c118ce5 fix: handle auth refresh loop and add error notifications
+63276fe fix: exclude auth routes from rate limiter to prevent too many requests on Google OAuth
+c99f461 fix: lazy-load ENCRYPTION_KEY validation to allow dotenv to load first
 da21ffe fix: resolve build errors and verify production build
 c15b9f4 feat: complete frontend with all core pages
 a39a660 docs: add handoff.md with project tracking
