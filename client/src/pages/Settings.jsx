@@ -3,6 +3,7 @@ import {
   BuildingOfficeIcon,
   GlobeAltIcon,
   CalendarDaysIcon,
+  ClockIcon,
   BellIcon,
   ShieldCheckIcon,
   InformationCircleIcon,
@@ -12,6 +13,9 @@ import {
 } from '@heroicons/react/24/outline';
 import { useAppDispatch, useAppSelector } from '../hooks/redux';
 import { updateProfile } from '../store/features/auth/authSlice';
+import { googleAuthUrl, useCalendarAccess } from '../hooks/useCalendarAccess';
+import UserAvatar from '../components/UserAvatar';
+import api from '../services/api';
 import { cn } from '../utils/format';
 import toast from 'react-hot-toast';
 
@@ -20,9 +24,16 @@ const DEFAULT_PORTAL_URL = 'https://tpo.vierp.in/';
 export default function Settings() {
   const dispatch = useAppDispatch();
   const { user } = useAppSelector((state) => state.auth);
+  const {
+    connected: calendarConnected,
+    isLoading: checkingCalendarAccess,
+    error: calendarAccessError,
+    refresh: refreshCalendarAccess,
+  } = useCalendarAccess();
   const [portalUrl, setPortalUrl] = useState(user?.collegePortalUrl || DEFAULT_PORTAL_URL);
   const [timezone, setTimezone] = useState(user?.timezone || 'Asia/Kolkata');
   const [saving, setSaving] = useState(false);
+  const [revokingCalendarAccess, setRevokingCalendarAccess] = useState(false);
 
   const handleSave = async (e) => {
     e.preventDefault();
@@ -34,6 +45,23 @@ export default function Settings() {
       toast.error(err || 'Failed to save settings');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleRevokeCalendarAccess = async () => {
+    if (!window.confirm("Revoke this app's Google authorization, including Calendar access? Your Placement Tracker session will remain active, but drive dates will not sync until you reconnect.")) {
+      return;
+    }
+
+    setRevokingCalendarAccess(true);
+    try {
+      await api.delete('/calendar/access');
+      await refreshCalendarAccess();
+      toast.success('Google Calendar access revoked');
+    } catch (err) {
+      toast.error(err.response?.data?.error || 'Failed to revoke Google Calendar access');
+    } finally {
+      setRevokingCalendarAccess(false);
     }
   };
 
@@ -54,7 +82,7 @@ export default function Settings() {
   return (
     <div className="max-w-3xl mx-auto space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Settings</h1>
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">About & Integrations</h1>
         <p className="text-gray-500 dark:text-gray-400 mt-1">
           Manage your account preferences and integrations
         </p>
@@ -68,19 +96,13 @@ export default function Settings() {
           </h2>
         </div>
         <div className="p-6">
-          {user?.picture && (
-            <div className="flex items-center gap-4 mb-6">
-              <img
-                src={user.picture}
-                alt={user.name}
-                className="h-20 w-20 rounded-full bg-gray-100 dark:bg-gray-700"
-              />
-              <div>
-                <h3 className="text-lg font-medium text-gray-900 dark:text-white">{user.name}</h3>
-                <p className="text-gray-500 dark:text-gray-400">{user.email}</p>
-              </div>
+          <div className="flex items-center gap-4 mb-6">
+            <UserAvatar user={user} className="h-20 w-20 rounded-full bg-gray-100 dark:bg-gray-700" />
+            <div>
+              <h3 className="text-lg font-medium text-gray-900 dark:text-white">{user?.name || 'Google account'}</h3>
+              <p className="text-gray-500 dark:text-gray-400">{user?.email}</p>
             </div>
-          )}
+          </div>
 
           <form onSubmit={handleSave} className="space-y-6">
             <div>
@@ -146,21 +168,73 @@ export default function Settings() {
           </h2>
         </div>
         <div className="p-6 space-y-4">
-          <div className="flex items-center justify-between p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
+          <div className={cn(
+            'flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4 rounded-lg border',
+            calendarConnected
+              ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800'
+              : checkingCalendarAccess
+                ? 'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800'
+                : 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800'
+          )}>
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-green-100 dark:bg-green-900/30">
-                <CheckCircleIcon className="h-5 w-5 text-green-600 dark:text-green-400" />
+              <div className={cn(
+                'p-2 rounded-lg',
+                calendarConnected
+                  ? 'bg-green-100 dark:bg-green-900/30'
+                  : checkingCalendarAccess
+                    ? 'bg-blue-100 dark:bg-blue-900/30'
+                    : 'bg-amber-100 dark:bg-amber-900/30'
+              )}>
+                {calendarConnected
+                  ? <CheckCircleIcon className="h-5 w-5 text-green-600 dark:text-green-400" />
+                  : checkingCalendarAccess
+                    ? <ArrowPathIcon className="h-5 w-5 animate-spin text-blue-600 dark:text-blue-400" />
+                    : <XCircleIcon className="h-5 w-5 text-amber-600 dark:text-amber-400" />}
               </div>
               <div>
-                <h3 className="font-medium text-gray-900 dark:text-white">Calendar Connected</h3>
+                <h3 className="font-medium text-gray-900 dark:text-white">
+                  {checkingCalendarAccess
+                    ? 'Checking Google Calendar access'
+                    : calendarConnected
+                      ? 'Google Calendar connected'
+                      : 'Google Calendar not connected'}
+                </h3>
                 <p className="text-sm text-gray-500 dark:text-gray-400">
-                  Drive dates sync automatically to your Google Calendar
+                  {checkingCalendarAccess
+                    ? "Checking your account's Calendar connection"
+                    : calendarConnected
+                      ? 'Drive dates sync automatically to your Google Calendar'
+                      : 'Reconnect Google Calendar to sync new drive dates'}
                 </p>
+                {calendarAccessError && (
+                  <p className="mt-1 text-sm text-amber-700 dark:text-amber-300">{calendarAccessError}</p>
+                )}
               </div>
             </div>
-            <span className="badge bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300">
-              Active
-            </span>
+            {checkingCalendarAccess ? (
+              <span className="text-sm text-gray-500 dark:text-gray-400">Checking access...</span>
+            ) : calendarConnected ? (
+              <button
+                type="button"
+                onClick={handleRevokeCalendarAccess}
+                disabled={revokingCalendarAccess}
+                className="btn-danger whitespace-nowrap"
+              >
+                {revokingCalendarAccess ? 'Revoking...' : 'Revoke access'}
+              </button>
+            ) : (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => refreshCalendarAccess()}
+                  disabled={checkingCalendarAccess}
+                  className="btn-secondary"
+                >
+                  Check again
+                </button>
+                <a href={googleAuthUrl} className="btn-primary whitespace-nowrap">Connect Google Calendar</a>
+              </div>
+            )}
           </div>
 
           <div className="space-y-3">

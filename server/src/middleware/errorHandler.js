@@ -28,6 +28,7 @@ export const errorHandler = (err, req, res, next) => {
 
   res.status(status).json({
     error: message,
+    ...(typeof err.code === 'string' && { code: err.code }),
     ...(process.env.NODE_ENV === 'development' && { stack: err.stack })
   });
 };
@@ -37,9 +38,10 @@ export const notFound = (req, res) => {
 };
 
 export class AppError extends Error {
-  constructor(message, statusCode) {
+  constructor(message, statusCode, code) {
     super(message);
     this.statusCode = statusCode;
+    this.code = code;
     this.isOperational = true;
     Error.captureStackTrace(this, this.constructor);
   }

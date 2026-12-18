@@ -17,9 +17,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(
           toastOptions={{
             duration: 4000,
             style: {
-              background: '#1f2937',
+              background: '#1c2822',
               color: '#f9fafb',
-              borderRadius: '0.75rem',
+              borderRadius: '0.5rem',
               padding: '1rem',
             },
             success: {

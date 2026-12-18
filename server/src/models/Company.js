@@ -57,6 +57,10 @@ const companySchema = new mongoose.Schema({
     enum: ['oncampus', 'offcampus'],
     required: true
   },
+  packageLpa: {
+    type: Number,
+    min: 0
+  },
   portalUrl: {
     type: String,
     trim: true

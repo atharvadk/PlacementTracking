@@ -18,6 +18,7 @@ import {
   ExclamationTriangleIcon,
 } from '@heroicons/react/24/outline';
 import { useAppDispatch, useAppSelector } from '../hooks/redux';
+import { googleAuthUrl, useCalendarAccess } from '../hooks/useCalendarAccess';
 import { fetchCompany, updateCompany, deleteCompany, addRound, updateRound, deleteRound, updateRoundStatus } from '../store/features/companies/companiesSlice';
 import { cn, formatDate, formatTime, getStatusBadge, getStatusLabel } from '../utils/format';
 import toast from 'react-hot-toast';
@@ -41,6 +42,11 @@ export default function CompanyDetail() {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const { selectedCompany, isLoading } = useAppSelector((state) => state.companies);
+  const {
+    connected: calendarConnected,
+    isLoading: checkingCalendarAccess,
+    refresh: refreshCalendarAccess,
+  } = useCalendarAccess();
   const [showAddRound, setShowAddRound] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [editingRoundId, setEditingRoundId] = useState(null);
@@ -52,7 +58,16 @@ export default function CompanyDetail() {
     notes: '',
     order: 0,
   });
-  const [editForm, setEditForm] = useState({});
+  const [editForm, setEditForm] = useState({
+    name: '',
+    type: 'oncampus',
+    packageLpa: '',
+    portalUrl: '',
+    driveDate: '',
+    driveTime: '',
+    status: 'active',
+    notes: '',
+  });
 
   useEffect(() => {
     if (id) {
@@ -65,6 +80,7 @@ export default function CompanyDetail() {
       setEditForm({
         name: selectedCompany.name,
         type: selectedCompany.type,
+        packageLpa: selectedCompany.packageLpa ?? '',
         portalUrl: selectedCompany.portalUrl || '',
         driveDate: selectedCompany.driveDate ? selectedCompany.driveDate.split('T')[0] : '',
         driveTime: selectedCompany.driveTime || '',
@@ -96,11 +112,28 @@ export default function CompanyDetail() {
     e.preventDefault();
     try {
       const payload = { ...editForm };
-      if (!payload.driveDate) delete payload.driveDate;
-      if (!payload.driveTime) delete payload.driveTime;
+      const currentDriveDate = selectedCompany.driveDate
+        ? selectedCompany.driveDate.split('T')[0]
+        : '';
+      const scheduleChanged = payload.driveDate !== currentDriveDate ||
+        payload.driveTime !== (selectedCompany.driveTime || '');
+      if (scheduleChanged && payload.driveDate && calendarConnected !== true) {
+        toast.error('Connect Google Calendar before adding or changing a drive date');
+        return;
+      }
+      if (payload.packageLpa === '') {
+        payload.packageLpa = null;
+      } else {
+        payload.packageLpa = Number(payload.packageLpa);
+      }
+      payload.driveDate = payload.driveDate || null;
+      payload.driveTime = payload.driveTime || null;
       await dispatch(updateCompany({ id: selectedCompany._id, data: payload })).unwrap();
       toast.success('Company updated');
     } catch (err) {
+      if (typeof err === 'string' && err.includes('Google Calendar access is required')) {
+        await refreshCalendarAccess();
+      }
       toast.error(err || 'Failed to update');
     }
   };
@@ -246,6 +279,22 @@ export default function CompanyDetail() {
                   </select>
                 </div>
                 <div>
+                  <label htmlFor="packageLpa" className="label">Package (LPA)</label>
+                  <input
+                    type="number"
+                    id="packageLpa"
+                    value={editForm.packageLpa ?? ''}
+                    onChange={(e) => setEditForm(prev => ({
+                      ...prev,
+                      packageLpa: e.target.value === '' ? '' : Number(e.target.value),
+                    }))}
+                    min="0"
+                    step="0.01"
+                    inputMode="decimal"
+                    className="input"
+                  />
+                </div>
+                <div>
                   <label htmlFor="portalUrl" className="label">Portal URL</label>
                   <input
                     type="url"
@@ -269,6 +318,23 @@ export default function CompanyDetail() {
               </div>
               <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
                 <h3 className="text-sm font-medium text-gray-900 dark:text-white mb-3">Drive Schedule</h3>
+                {calendarConnected !== true && (
+                  <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-900/20">
+                    <p className="text-sm text-amber-900 dark:text-amber-200">
+                      {checkingCalendarAccess
+                        ? 'Checking Google Calendar access...'
+                        : 'Connect Google Calendar before adding or changing a drive date.'}
+                    </p>
+                    {!checkingCalendarAccess && (
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        <a href={googleAuthUrl} className="btn-primary">Connect Google Calendar</a>
+                        <button type="button" onClick={() => refreshCalendarAccess()} className="btn-secondary">
+                          Check again
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
                     <label htmlFor="driveDate" className="label">Date (Optional)</label>

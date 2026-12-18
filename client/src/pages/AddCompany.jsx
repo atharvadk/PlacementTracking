@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeftIcon, CalendarDaysIcon, ClockIcon, BuildingOfficeIcon, GlobeAltIcon } from '@heroicons/react/24/outline';
 import { useAppDispatch } from '../hooks/redux';
+import { googleAuthUrl, useCalendarAccess } from '../hooks/useCalendarAccess';
 import { createCompany } from '../store/features/companies/companiesSlice';
 import { cn } from '../utils/format';
 import toast from 'react-hot-toast';
@@ -14,12 +15,18 @@ const typeOptions = [
 export default function AddCompany() {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
+  const {
+    connected: calendarConnected,
+    isLoading: checkingCalendarAccess,
+    error: calendarAccessError,
+    refresh: refreshCalendarAccess,
+  } = useCalendarAccess();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [formData, setFormData] = useState({
     name: '',
     type: 'oncampus',
-    portalUrl: '',
+    packageLpa: '',
     driveDate: '',
     driveTime: '',
     timezone: 'Asia/Kolkata',
@@ -32,30 +39,26 @@ export default function AddCompany() {
     const newErrors = {};
     if (!formData.name.trim()) newErrors.name = 'Company name is required';
     if (!formData.type) newErrors.type = 'Type is required';
-    if (formData.portalUrl && !isValidUrl(formData.portalUrl)) {
-      newErrors.portalUrl = 'Please enter a valid URL';
+    if (formData.packageLpa !== '' && (!Number.isFinite(Number(formData.packageLpa)) || Number(formData.packageLpa) < 0)) {
+      newErrors.packageLpa = 'Package must be a non-negative number';
     }
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
-  const isValidUrl = (string) => {
-    try {
-      new URL(string);
-      return true;
-    } catch {
-      return false;
-    }
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validate()) return;
+    if (formData.driveDate && calendarConnected !== true) {
+      toast.error('Connect Google Calendar before adding a drive date');
+      return;
+    }
 
     setIsSubmitting(true);
     try {
       const payload = {
         ...formData,
+        packageLpa: formData.packageLpa === '' ? undefined : Number(formData.packageLpa),
         driveDate: formData.driveDate || undefined,
         driveTime: formData.driveTime || undefined,
       };
@@ -63,7 +66,10 @@ export default function AddCompany() {
       toast.success('Company added successfully');
       navigate(`/companies/${result._id}`);
     } catch (err) {
-      toast.error(err || 'Failed to add company');
+      if (err?.code === 'CALENDAR_ACCESS_REQUIRED') {
+        await refreshCalendarAccess();
+      }
+      toast.error(err?.message || err || 'Failed to add company');
     } finally {
       setIsSubmitting(false);
     }
@@ -150,23 +156,20 @@ export default function AddCompany() {
         </div>
 
         <div>
-          <label htmlFor="portalUrl" className="label">College Portal URL</label>
-          <div className="relative mt-1">
-            <GlobeAltIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-            <input
-              type="url"
-              id="portalUrl"
-              name="portalUrl"
-              value={formData.portalUrl}
-              onChange={handleChange}
-              placeholder="https://placement.college.edu"
-              className={cn('input pl-10', errors.portalUrl && 'border-red-500 focus:ring-red-500')}
-            />
-          </div>
-          {errors.portalUrl && <p className="mt-1 text-sm text-red-500">{errors.portalUrl}</p>}
-          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            Link to your college placement portal for this company
-          </p>
+          <label htmlFor="packageLpa" className="label">Package (LPA)</label>
+          <input
+            type="number"
+            id="packageLpa"
+            name="packageLpa"
+            value={formData.packageLpa}
+            onChange={handleChange}
+            min="0"
+            step="0.01"
+            inputMode="decimal"
+            placeholder="e.g., 12.5"
+            className={cn('input mt-1', errors.packageLpa && 'border-red-500 focus:ring-red-500')}
+          />
+          {errors.packageLpa && <p className="mt-1 text-sm text-red-500">{errors.packageLpa}</p>}
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -206,6 +209,27 @@ export default function AddCompany() {
             </p>
           </div>
         </div>
+
+        {formData.driveDate && calendarConnected !== true && (
+          <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-900/20">
+            <p className="font-medium text-amber-900 dark:text-amber-200">
+              Google Calendar access is required for drive dates.
+            </p>
+            <p className="mt-1 text-sm text-amber-800 dark:text-amber-300">
+              {checkingCalendarAccess
+                ? 'Checking your Calendar connection...'
+                : calendarAccessError || 'Connect your Google account before adding this date.'}
+            </p>
+            {!checkingCalendarAccess && (
+              <div className="mt-3 flex flex-wrap gap-2">
+                <a href={googleAuthUrl} className="btn-primary">Connect Google Calendar</a>
+                <button type="button" onClick={() => refreshCalendarAccess()} className="btn-secondary">
+                  Check again
+                </button>
+              </div>
+            )}
+          </div>
+        )}
 
         <div>
           <label htmlFor="timezone" className="label">Timezone</label>
@@ -249,7 +273,7 @@ export default function AddCompany() {
           <button
             type="submit"
             className="btn-primary gap-2"
-            disabled={isSubmitting}
+            disabled={isSubmitting || (Boolean(formData.driveDate) && calendarConnected !== true)}
           >
             {isSubmitting ? (
               <>
@@ -264,7 +288,7 @@ export default function AddCompany() {
                 <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
                 </svg>
-                Add Company
+                {formData.driveDate && calendarConnected !== true ? 'Calendar access required' : 'Add Company'}
               </>
             )}
           </button>

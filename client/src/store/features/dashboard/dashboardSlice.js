@@ -47,6 +47,7 @@ const dashboardSlice = createSlice({
     builder
       .addCase(fetchDashboardStats.pending, (state) => {
         state.isLoading = true;
+        state.error = null;
       })
       .addCase(fetchDashboardStats.fulfilled, (state, action) => {
         state.isLoading = false;

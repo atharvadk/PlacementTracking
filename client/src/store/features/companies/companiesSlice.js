@@ -5,7 +5,10 @@ export const fetchCompanies = createAsyncThunk(
   'companies/fetchAll',
   async (params = {}, { rejectWithValue }) => {
     try {
-      const response = await api.get('/companies', { params });
+      const queryParams = Object.fromEntries(
+        Object.entries(params).filter(([, value]) => value !== '')
+      );
+      const response = await api.get('/companies', { params: queryParams });
       return response.data;
     } catch (err) {
       return rejectWithValue(err.response?.data?.error || 'Failed to fetch companies');
@@ -44,7 +47,10 @@ export const createCompany = createAsyncThunk(
       const response = await api.post('/companies', data);
       return response.data.company;
     } catch (err) {
-      return rejectWithValue(err.response?.data?.error || 'Failed to create company');
+      return rejectWithValue({
+        code: err.response?.data?.code,
+        message: err.response?.data?.error || 'Failed to create company',
+      });
     }
   }
 );
@@ -126,6 +132,8 @@ const companiesSlice = createSlice({
   initialState: {
     items: [],
     upcoming: [],
+    upcomingLoading: false,
+    upcomingError: null,
     selectedCompany: null,
     pagination: { page: 1, limit: 20, total: 0, pages: 0 },
     filters: { status: '', type: '', sort: 'createdAt', order: 'desc' },
@@ -172,8 +180,17 @@ const companiesSlice = createSlice({
         state.isLoading = false;
         state.error = action.payload;
       })
+      .addCase(fetchUpcomingDrives.pending, (state) => {
+        state.upcomingLoading = true;
+        state.upcomingError = null;
+      })
       .addCase(fetchUpcomingDrives.fulfilled, (state, action) => {
+        state.upcomingLoading = false;
         state.upcoming = action.payload;
+      })
+      .addCase(fetchUpcomingDrives.rejected, (state, action) => {
+        state.upcomingLoading = false;
+        state.upcomingError = action.payload;
       })
       .addCase(fetchCompany.fulfilled, (state, action) => {
         state.selectedCompany = action.payload;
@@ -188,7 +205,7 @@ const companiesSlice = createSlice({
       })
       .addCase(createCompany.rejected, (state, action) => {
         state.isCreating = false;
-        state.error = action.payload;
+        state.error = action.payload?.message || action.payload;
       })
       .addCase(updateCompany.fulfilled, (state, action) => {
         state.isUpdating = false;

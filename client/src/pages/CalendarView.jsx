@@ -1,6 +1,6 @@
 import { useEffect, useState, useMemo } from 'react';
 import { Fragment } from 'react';
-import { CalendarDaysIcon, ClockIcon, BuildingOfficeIcon, ArrowTopRightOnSquareIcon, InformationCircleIcon, ArrowPathIcon, PlusIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outline';
+import { CalendarDaysIcon, ClockIcon, BuildingOfficeIcon, ArrowTopRightOnSquareIcon, PlusIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outline';
 import { Dialog, Transition } from '@headlessui/react';
 import { useAppDispatch, useAppSelector } from '../hooks/redux';
 import { fetchCompanies } from '../store/features/companies/companiesSlice';
@@ -25,7 +25,7 @@ const formatDateKey = (date) => {
 
 export default function CalendarView() {
   const dispatch = useAppDispatch();
-  const { items, isLoading, error } = useAppSelector((state) => state.companies);
+  const { items, isLoading } = useAppSelector((state) => state.companies);
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [mounted, setMounted] = useState(false);
@@ -33,9 +33,7 @@ export default function CalendarView() {
 
   // All hooks at the top - no conditional hooks
   const companiesWithDates = useMemo(() => {
-    const filtered = items.filter(c => c.status === 'active' && parseSafeDate(c.driveDate));
-    console.log('[CalendarView] companiesWithDates:', filtered.length);
-    return filtered;
+    return items.filter(c => c.status === 'active' && parseSafeDate(c.driveDate));
   }, [items]);
 
   const eventsByDate = useMemo(() => {
@@ -89,25 +87,19 @@ export default function CalendarView() {
   useEffect(() => {
     setMounted(true);
     setFetchError(null);
-    console.log('[CalendarView] Mounted, dispatching fetchCompanies');
-    
-    const promise = dispatch(fetchCompanies({ status: 'active', limit: 100 }));
-    
-    promise.then((result) => {
-      console.log('[CalendarView] fetchCompanies result:', result);
-      if (result.error) {
-        console.error('[CalendarView] Fetch error:', result.error);
-        setFetchError(result.error);
-        toast.error('Failed to load calendar: ' + result.error);
-      }
-    }).catch((err) => {
-      console.error('[CalendarView] Fetch exception:', err);
-      setFetchError(err.message);
-      toast.error('Failed to load calendar: ' + err.message);
-    });
-  }, [dispatch]);
 
-  console.log('[CalendarView] Render:', { itemsCount: items.length, isLoading, error, fetchError, companiesWithDates: companiesWithDates.length });
+    dispatch(fetchCompanies({ status: 'active', limit: 100 }))
+      .unwrap()
+      .catch((error) => {
+        const message = typeof error === 'string'
+          ? error
+          : error instanceof Error
+            ? error.message
+            : 'Failed to load calendar';
+        setFetchError(message);
+        toast.error(message);
+      });
+  }, [dispatch]);
 
   // Early return for loading state - no hooks after this
   if (!mounted || (isLoading && items.length === 0)) {
@@ -325,32 +317,36 @@ export default function CalendarView() {
                 leaveTo="opacity-0 scale-95"
               >
                 <Dialog.Panel className="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-xl dark:bg-gray-800">
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-                    {selectedEvent.events.length} drive{selectedEvent.events.length !== 1 ? 's' : ''} on {formatDate(selectedEvent.date)}
-                  </h3>
-                  <div className="space-y-3 max-h-96 overflow-y-auto">
-                    {selectedEvent.events.map((event) => (
-                      <a
-                        key={event._id}
-                        href={`/companies/${event._id}`}
-                        className="block p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700/50"
-                      >
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <p className="font-medium text-gray-900 dark:text-white">{event.name}</p>
-                            <p className="text-sm text-gray-500 dark:text-gray-400">{getStatusLabel(event.type)}</p>
-                          </div>
-                          {event.driveTime && (
-                            <span className="flex items-center gap-1 text-sm text-primary-600 dark:text-primary-400">
-                              <ClockIcon className="h-4 w-4" />
-                              {formatTime(event.driveTime)}
-                            </span>
-                          )}
-                        </div>
-                      </a>
-                    ))}
-                  </div>
-                  <button onClick={() => setSelectedEvent(null)} className="mt-4 w-full btn-secondary">Close</button>
+                  {selectedEvent && (
+                    <>
+                      <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+                        {selectedEvent.events.length} drive{selectedEvent.events.length !== 1 ? 's' : ''} on {formatDate(selectedEvent.date)}
+                      </h3>
+                      <div className="space-y-3 max-h-96 overflow-y-auto">
+                        {selectedEvent.events.map((event) => (
+                          <a
+                            key={event._id}
+                            href={`/companies/${event._id}`}
+                            className="block p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700/50"
+                          >
+                            <div className="flex items-center justify-between">
+                              <div>
+                                <p className="font-medium text-gray-900 dark:text-white">{event.name}</p>
+                                <p className="text-sm text-gray-500 dark:text-gray-400">{getStatusLabel(event.type)}</p>
+                              </div>
+                              {event.driveTime && (
+                                <span className="flex items-center gap-1 text-sm text-primary-600 dark:text-primary-400">
+                                  <ClockIcon className="h-4 w-4" />
+                                  {formatTime(event.driveTime)}
+                                </span>
+                              )}
+                            </div>
+                          </a>
+                        ))}
+                      </div>
+                      <button onClick={() => setSelectedEvent(null)} className="mt-4 w-full btn-secondary">Close</button>
+                    </>
+                  )}
                 </Dialog.Panel>
               </Transition.Child>
             </div>

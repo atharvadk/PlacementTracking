@@ -6,7 +6,7 @@ import {
   addRoundValidation,
   updateRoundValidation,
   companyIdValidation,
-  dashboardQueryValidation
+  companyListQueryValidation
 } from '../middleware/validate.js';
 import {
   getCompanies,
@@ -26,7 +26,7 @@ const router = express.Router();
 
 router.use(protect);
 
-router.get('/', dashboardQueryValidation, catchAsync(getCompanies));
+router.get('/', companyListQueryValidation, catchAsync(getCompanies));
 router.get('/upcoming', catchAsync(getUpcomingDrives));
 router.post('/', createCompanyValidation, catchAsync(createCompany));
 router.get('/:id', companyIdValidation, catchAsync(getCompany));

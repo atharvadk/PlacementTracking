@@ -2,8 +2,6 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { useEffect } from 'react';
 import { useAppDispatch, useAppSelector } from './hooks/redux';
 import { fetchCurrentUser } from './store/features/auth/authSlice';
-import { fetchDashboardStats } from './store/features/dashboard/dashboardSlice';
-import { fetchUpcomingDrives } from './store/features/companies/companiesSlice';
 import Layout from './layouts/Layout';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
@@ -57,16 +55,6 @@ function PublicRoute({ children }) {
 }
 
 export default function App() {
-  const dispatch = useAppDispatch();
-  const { isAuthenticated } = useAppSelector((state) => state.auth);
-
-  useEffect(() => {
-    if (isAuthenticated) {
-      dispatch(fetchDashboardStats());
-      dispatch(fetchUpcomingDrives());
-    }
-  }, [dispatch, isAuthenticated]);
-
   return (
     <>
       <AuthErrorHandler />
@@ -76,6 +64,7 @@ export default function App() {
         element={<ProtectedRoute><Layout /></ProtectedRoute>}
       >
         <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/companies/archive" element={<Companies archivedOnly />} />
         <Route path="/companies" element={<Companies />} />
         <Route path="/companies/new" element={<AddCompany />} />
         <Route path="/companies/:id" element={<CompanyDetail />} />

@@ -13,7 +13,7 @@ import { Dialog, Transition } from '@headlessui/react';
 import { Fragment } from 'react';
 import { useAppDispatch, useAppSelector } from '../hooks/redux';
 import { fetchCompanies, setFilters } from '../store/features/companies/companiesSlice';
-import { cn, formatDate, formatTime, getStatusBadge, getStatusLabel } from '../utils/format';
+import { cn, formatDate, formatTime, getRelativeTime, getStatusBadge, getStatusLabel } from '../utils/format';
 import toast from 'react-hot-toast';
 
 const statusOptions = [
@@ -36,21 +36,35 @@ const sortOptions = [
   { value: 'updatedAt', label: 'Last Updated' },
 ];
 
-export default function Companies() {
+export default function Companies({ archivedOnly = false }) {
   const dispatch = useAppDispatch();
   const { items, pagination, filters, isLoading } = useAppSelector((state) => state.companies);
   const [searchTerm, setSearchTerm] = useState('');
+  const [page, setPage] = useState(1);
   const [deleteId, setDeleteId] = useState(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   useEffect(() => {
-    dispatch(fetchCompanies({ ...filters, page: pagination.page }));
-  }, [dispatch, filters, pagination.page]);
+    dispatch(fetchCompanies({
+      ...filters,
+      ...(archivedOnly ? { status: 'inactive' } : {}),
+      page,
+    }));
+  }, [dispatch, filters, page, archivedOnly]);
+
+  const updateFilters = (updates) => {
+    dispatch(setFilters(updates));
+    setPage(1);
+  };
 
   const handleDelete = async (id) => {
     try {
       await fetch(`/api/companies/${id}`, { method: 'DELETE', credentials: 'include' });
-      dispatch(fetchCompanies({ ...filters, page: pagination.page }));
+      dispatch(fetchCompanies({
+        ...filters,
+        ...(archivedOnly ? { status: 'inactive' } : {}),
+        page,
+      }));
       toast.success('Company deleted');
       setShowDeleteConfirm(false);
       setDeleteId(null);
@@ -60,16 +74,20 @@ export default function Companies() {
   };
 
   const handlePageChange = (newPage) => {
-    dispatch(setFilters({ page: newPage }));
+    setPage(newPage);
   };
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">All Companies</h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+            {archivedOnly ? 'Previous Companies & Drives' : 'All Companies'}
+          </h1>
           <p className="text-gray-500 dark:text-gray-400 mt-1">
-            Manage your placement and internship applications
+            {archivedOnly
+              ? 'Selected and rejected drives'
+              : 'Manage your placement and internship applications'}
           </p>
         </div>
         <Link to="/companies/new" className="btn-primary gap-2">
@@ -92,18 +110,20 @@ export default function Companies() {
               />
             </div>
             <div className="flex flex-wrap gap-2">
-              <select
-                value={filters.status}
-                onChange={(e) => dispatch(setFilters({ status: e.target.value }))}
-                className="input w-auto"
-              >
-                {statusOptions.map((opt) => (
-                  <option key={opt.value} value={opt.value}>{opt.label}</option>
-                ))}
-              </select>
+              {!archivedOnly && (
+                <select
+                  value={filters.status}
+                  onChange={(e) => updateFilters({ status: e.target.value })}
+                  className="input w-auto"
+                >
+                  {statusOptions.map((opt) => (
+                    <option key={opt.value} value={opt.value}>{opt.label}</option>
+                  ))}
+                </select>
+              )}
               <select
                 value={filters.type}
-                onChange={(e) => dispatch(setFilters({ type: e.target.value }))}
+                onChange={(e) => updateFilters({ type: e.target.value })}
                 className="input w-auto"
               >
                 {typeOptions.map((opt) => (
@@ -114,7 +134,7 @@ export default function Companies() {
                 value={`${filters.sort},${filters.order}`}
                 onChange={(e) => {
                   const [sort, order] = e.target.value.split(',');
-                  dispatch(setFilters({ sort, order }));
+                  updateFilters({ sort, order });
                 }}
                 className="input w-auto"
               >
@@ -138,7 +158,9 @@ export default function Companies() {
             <BuildingOfficeIcon className="h-16 w-16 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
             <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">No companies found</h3>
             <p className="text-gray-500 dark:text-gray-400 mb-6">
-              {searchTerm || filters.status || filters.type
+              {archivedOnly
+                ? 'No previous companies or drives found'
+                : searchTerm || filters.status || filters.type
                 ? 'Try adjusting your filters or search term'
                 : 'Get started by adding your first company'}
             </p>
@@ -155,6 +177,7 @@ export default function Companies() {
                   <tr>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Company</th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Type</th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Package</th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Drive Date</th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Status</th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Rounds</th>
@@ -178,6 +201,9 @@ export default function Companies() {
                         )}>
                           {getStatusLabel(company.type)}
                         </span>
+                      </td>
+                      <td className="px-4 py-4 text-sm text-gray-700 dark:text-gray-300">
+                        {company.packageLpa != null ? `${company.packageLpa} LPA` : 'Not specified'}
                       </td>
                       <td className="px-4 py-4">
                         {company.driveDate ? (

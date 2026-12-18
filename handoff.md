@@ -50,8 +50,45 @@
 - [x] Added AuthErrorHandler component with toast notifications
 - [x] Proper error handling for auth failures (redirects to login)
 
+### Current Worktree: Calendar, Companies, and Settings Runtime Fixes
+- [x] Companies requests omit empty `status` and `type` filters. The backend's `.optional().isIn(...)` validation rejects empty strings; valid filters and the backend validation rules are unchanged.
+- [x] Calendar fetch errors are displayed as readable messages, and temporary debug logging was removed.
+- [x] Calendar event modal content is rendered only when an event is selected, preventing a null `selectedEvent.events` access on initial render.
+- [x] Imported the missing `ClockIcon` used by Settings.
+- [x] Verified the client production build and React Hooks rules check.
+- [x] Reproduced the Companies validation failures for blank `status`/`type`; verified valid calendar and normalized Companies query parameters pass. Verified the thunk preserves filters and Redux response handling with a mocked adapter.
+- [ ] Manually verify Calendar navigation, event grouping/modal, Settings rendering, and authenticated Companies requests in the running app. These flows were not browser-tested; no local app server/database was available during validation.
+
+### Current Worktree: Packages, Previous Drives, and Responsive Sidebar
+- [x] Removed the portal URL field from Add Company; added optional non-negative numeric `packageLpa` to company creation, editing, validation, storage, and list display.
+- [x] Added a Previous Companies sidebar route showing both rejected and selected drives, with user-scoped filtering and pagination.
+- [x] Separated the mobile navigation drawer from desktop sidebar collapse, corrected desktop content offsets and widths, and replaced the refresh icon with directional collapse/expand icons.
+- [x] Verified client build, package validation and serialization, archived Mongo query construction, desktop/mobile sidebar behavior, mobile overflow, and Settings rendering using mocked API responses.
+- [ ] Verify company creation and archived-drive results against the live authenticated backend/database.
+
+### Current Worktree: Calendar Access and Account UX
+- [x] Changed College Portal to an external link so it no longer shares Settings' active route; renamed Settings navigation/page to About & Integrations.
+- [x] Added Calendar connection status, a revoke action, and a reconnect link. Revocation invalidates the app's Google authorization while keeping the Placement Tracker session active.
+- [x] Added frontend date-entry guards and backend enforcement: dated company creation and drive-date changes require working Calendar access; the server syncs before saving a new dated company.
+- [x] Added authenticated Calendar access status/revoke endpoints, credential refresh/reload handling, and invalid-token cleanup.
+- [x] Preserve Calendar event deletion when archiving a company by removing its event before the archive method clears the event ID.
+- [x] Added a standard profile icon fallback for missing or failed Google profile photos, and preserve the stored photo if Google omits one during OAuth.
+- [x] Verified the client production build, targeted React Hooks rules, and backend JavaScript syntax. Focused controller tests confirm active list filters and nullable update fields validate, disconnected date create/change requests return `CALENDAR_ACCESS_REQUIRED` without saving, and package-only changes still save.
+- [x] Verified disconnected access status, local credential clearing, the coded Calendar-access-required response, and archive-time event removal ordering with mocked User/Company records.
+- [ ] Manually verify live Google OAuth consent/revocation/reconnect, connected Calendar event sync, and Google profile-photo loading with real credentials.
+- [ ] Verify the account navigation and Calendar-access UI in the authenticated app; browser testing was unavailable because the local frontend/API origins did not share the configured CORS origin.
+
+### Current Worktree: Login and Dashboard Visual Refresh
+- [x] Replaced the default Inter/blue treatment with a warm paper, forest, and rust palette plus DM Sans and a non-italic display serif; carried the tokens through shared surfaces and navigation.
+- [x] Reworked Google sign-in into a responsive split layout with product-specific copy and a clear OAuth action, without invented testimonials or unsupported policy links.
+- [x] Replaced the dashboard's generic stat-card grid with a compact selectable week calendar, selected-day drive links, a placement summary, and recent application rows.
+- [x] Added loading/error/empty states for scheduled drives and dashboard stats; removed duplicate dashboard data fetches.
+- [x] Fixed mobile drawer close actions to dispatch the Redux action.
+- [x] Built the client and checked the login/dashboard in a browser using a local mock API: selecting a date showed its drive, empty dates showed the empty state, mobile navigation opened/closed, and 390px layout had no horizontal overflow.
+- [ ] Verify appearance and real Calendar data in the authenticated production-like environment.
+
 ## 📋 In Progress
-- [ ] Test end-to-end flow (login → add company → calendar sync)
+- [ ] Test end-to-end flow with live Google OAuth (login → add company → Calendar sync and revoke/reconnect)
 
 ## 🏗️ Architecture Decisions
 - **Auth**: Google OAuth only (no email/password)
@@ -76,9 +113,16 @@
 | Wrong MongoDB database | Added `/placement_tracker` to URI |
 | Infinite 401 refresh loop | Skip retry for all /auth/* endpoints |
 | No UI error feedback | Added AuthErrorHandler with toast notifications |
+| Companies GET validation failed with blank filters | Omit empty `status`/`type` query parameters in the companies thunk; keep backend validation strict |
+| Calendar modal read `events` from null selection | Render modal content only when an event is selected |
+| Settings crashed with `ClockIcon is not defined` | Import `ClockIcon` in Settings.jsx |
+| Reported Calendar hook-order warning | Checked-out CalendarView hooks are unconditional and precede the loading return. The reported source line did not match the checked-out file; confirm with a clean client reload if it recurs. |
+| Drive date submitted without working Calendar access | Check access in the client and enforce it in the server before persisting a dated create or schedule change |
+| College Portal and Settings both highlighted | Render College Portal as an external anchor, not a route link |
+| Missing or broken Google profile photo | Use a shared UserAvatar with a standard icon fallback; keep the prior stored photo when Google returns no photo |
 
 ## 🚀 Next Steps
-1. Test complete flow: login → add company → add rounds → check calendar sync
+1. Test complete flow with live Google OAuth: login → add company/date → check Calendar sync → revoke and reconnect access
 
 ## 📦 Environment Variables Needed
 ### Server (.env)

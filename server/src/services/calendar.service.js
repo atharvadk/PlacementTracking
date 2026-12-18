@@ -1,12 +1,26 @@
 import { google } from 'googleapis';
-import { decrypt } from '../config/encryption.js';
-import { getValidAccessToken } from '../config/passport.js';
+import {
+  clearCalendarCredentials,
+  createCalendarAccessError,
+  getValidAccessToken,
+  isGoogleAuthorizationError
+} from '../config/passport.js';
 
-const getCalendarClient = async (user) => {
+export const getCalendarClient = async (user) => {
   const accessToken = await getValidAccessToken(user);
   const oauth2Client = new google.auth.OAuth2();
   oauth2Client.setCredentials({ access_token: accessToken });
   return google.calendar({ version: 'v3', auth: oauth2Client });
+};
+
+export const withCalendarAuthorization = async (user, request) => {
+  try {
+    return await request();
+  } catch (err) {
+    if (!isGoogleAuthorizationError(err)) throw err;
+    await clearCalendarCredentials(user);
+    throw createCalendarAccessError();
+  }
 };
 
 const buildEvent = (company, user) => {
@@ -49,11 +63,11 @@ export const createCalendarEvent = async (user, company) => {
   const calendar = await getCalendarClient(user);
   const event = buildEvent(company, user);
 
-  const response = await calendar.events.insert({
-    calendarId: user.calendarId || 'primary',
-    requestBody: event,
-    sendUpdates: 'none'
-  });
+  const response = await withCalendarAuthorization(user, () => calendar.events.insert({
+      calendarId: user.calendarId || 'primary',
+      requestBody: event,
+      sendUpdates: 'none'
+    }));
 
   return response.data.id;
 };
@@ -64,12 +78,12 @@ export const updateCalendarEvent = async (user, company) => {
   const calendar = await getCalendarClient(user);
   const event = buildEvent(company, user);
 
-  await calendar.events.update({
+  await withCalendarAuthorization(user, () => calendar.events.update({
     calendarId: user.calendarId || 'primary',
     eventId: company.calendarEventId,
     requestBody: event,
     sendUpdates: 'none'
-  });
+  }));
 
   return company.calendarEventId;
 };
@@ -79,11 +93,11 @@ export const deleteCalendarEvent = async (user, eventId) => {
 
   try {
     const calendar = await getCalendarClient(user);
-    await calendar.events.delete({
+    await withCalendarAuthorization(user, () => calendar.events.delete({
       calendarId: user.calendarId || 'primary',
       eventId,
       sendUpdates: 'none'
-    });
+    }));
   } catch (err) {
     if (err.code !== 404) throw err;
   }
@@ -92,7 +106,11 @@ export const deleteCalendarEvent = async (user, eventId) => {
 export const syncCompanyToCalendar = async (user, company) => {
   if (!company.driveDate) {
     if (company.calendarEventId) {
-      await deleteCalendarEvent(user, company.calendarEventId);
+      try {
+        await deleteCalendarEvent(user, company.calendarEventId);
+      } catch (err) {
+        if (err.code !== 'CALENDAR_ACCESS_REQUIRED') throw err;
+      }
       company.calendarEventId = null;
     }
     return;
@@ -107,7 +125,11 @@ export const syncCompanyToCalendar = async (user, company) => {
 
 export const removeCompanyFromCalendar = async (user, company) => {
   if (company.calendarEventId) {
-    await deleteCalendarEvent(user, company.calendarEventId);
+    try {
+      await deleteCalendarEvent(user, company.calendarEventId);
+    } catch (err) {
+      if (err.code !== 'CALENDAR_ACCESS_REQUIRED') throw err;
+    }
     company.calendarEventId = null;
   }
 };

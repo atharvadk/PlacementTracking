@@ -9,17 +9,24 @@ export default {
     extend: {
       colors: {
         primary: {
-          50: '#f0f9ff',
-          100: '#e0f2fe',
-          200: '#bae6fd',
-          300: '#7dd3fc',
-          400: '#38bdf8',
-          500: '#0ea5e9',
-          600: '#0284c7',
-          700: '#0369a1',
-          800: '#075985',
-          900: '#0c4a6e',
-        }
+          50: '#eff6f2',
+          100: '#dcebe2',
+          200: '#bdd8c7',
+          300: '#91b99f',
+          400: '#66987c',
+          500: '#447b60',
+          600: '#32664d',
+          700: '#28513f',
+          800: '#234334',
+          900: '#1d382c',
+        },
+        canvas: '#faf9f4',
+        ink: '#1c2822',
+        accent: '#b65337',
+      },
+      fontFamily: {
+        sans: ['DM Sans', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        display: ['DM Serif Display', 'Georgia', 'serif'],
       },
       animation: {
         'slide-in': 'slideIn 0.3s ease-out',

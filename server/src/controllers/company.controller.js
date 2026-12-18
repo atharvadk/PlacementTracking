@@ -6,7 +6,11 @@ const buildQuery = (req) => {
   const { status, type, page = 1, limit = 20, sort = 'createdAt', order = 'desc' } = req.query;
   const query = { userId: req.user.id };
 
-  if (status) query.status = status;
+  if (status === 'inactive') {
+    query.status = { $in: ['rejected', 'selected'] };
+  } else if (status) {
+    query.status = status;
+  }
   if (type) query.type = type;
 
   const sortOrder = order === 'asc' ? 1 : -1;
@@ -63,8 +67,7 @@ export const createCompany = async (req, res) => {
     rounds: req.body.rounds || []
   };
 
-  const company = await Company.create(companyData);
-
+  const company = new Company(companyData);
   await syncCompanyToCalendar(req.user, company);
   await company.save();
 
@@ -76,21 +79,21 @@ export const updateCompany = async (req, res) => {
   if (!company) throw new AppError('Company not found', 404);
 
   const prevStatus = company.status;
-  const prevDriveDate = company.driveDate;
-  const prevDriveTime = company.driveTime;
+  const prevDriveDate = company.driveDate?.getTime() ?? null;
+  const prevDriveTime = company.driveTime || null;
 
   Object.assign(company, req.body);
 
   if (company.status === 'rejected' && prevStatus !== 'rejected') {
+    await removeCompanyFromCalendar(req.user, company);
     company.archiveForRejection();
-    await removeCompanyFromCalendar(req.user, company);
   } else if (company.status === 'selected' && prevStatus !== 'selected') {
-    company.archiveForSelection();
     await removeCompanyFromCalendar(req.user, company);
+    company.archiveForSelection();
   } else if (company.status === 'active') {
     if (
-      company.driveDate !== prevDriveDate ||
-      company.driveTime !== prevDriveTime
+      (company.driveDate?.getTime() ?? null) !== prevDriveDate ||
+      (company.driveTime || null) !== prevDriveTime
     ) {
       await syncCompanyToCalendar(req.user, company);
     }
