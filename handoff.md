@@ -14,10 +14,25 @@
 - [x] Validation middleware with express-validator
 - [x] Error handling and async catch wrapper
 
+### Commit 2: Frontend Foundation & Core Pages (a39a660)
+- [x] React 18 + Vite + Tailwind CSS + Headless UI setup
+- [x] Redux Toolkit store with typed hooks (auth, companies, dashboard, ui slices)
+- [x] API service with axios interceptors for token refresh
+- [x] Authentication flow: Login page with Google OAuth, protected routes
+- [x] Layout: Responsive sidebar, header with user menu, mobile drawer
+- [x] Dashboard: Stats cards, upcoming drives, recent activity
+- [x] Companies: List with search, filters, pagination, delete confirmation
+- [x] Add Company: Form with validation (name, type, portal URL, optional date/time)
+- [x] Company Detail: View/edit details, round management (add/edit/delete, status change)
+- [x] Calendar View: Monthly calendar with events, upcoming drives list
+- [x] Settings: Profile, timezone, portal URL, calendar sync info, privacy details
+- [x] Utility functions: date formatting, status badges, relative time
+
 ## 📋 In Progress
-- [ ] React frontend with Vite, Tailwind CSS, Redux Toolkit
-- [ ] Authentication flow (login, protected routes)
-- [ ] Base layouts (Sidebar, Header, Dashboard layout)
+- [ ] Install dependencies and test build
+- [ ] Configure Google OAuth credentials
+- [ ] Set up MongoDB connection
+- [ ] Test end-to-end flow
 
 ## 🏗️ Architecture Decisions
 - **Auth**: Google OAuth only (no email/password)
@@ -33,12 +48,12 @@
 | Git dubious ownership | Added safe.directory config |
 
 ## 🚀 Next Steps
-1. Set up React frontend with Vite + Tailwind + Redux
-2. Implement auth flow and protected routes
-3. Build company CRUD UI (list, add, edit, delete)
-4. Create round tracking interface
-5. Build dashboard with stats and calendar view
-6. Integrate Google Calendar sync on frontend
+1. Install dependencies: `cd server && npm install && cd ../client && npm install`
+2. Create `.env` files from `.env.example` with your credentials
+3. Start MongoDB: `mongod` or use MongoDB Atlas
+4. Configure Google OAuth in Google Cloud Console
+5. Run dev servers: `npm run dev` in both server and client
+6. Test complete flow: login → add company → add rounds → check calendar sync
 
 ## 📦 Environment Variables Needed
 ### Server (.env)
