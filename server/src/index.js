@@ -1,3 +1,6 @@
+import dotenv from 'dotenv';
+dotenv.config();
+
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -6,7 +9,6 @@ import morgan from 'morgan';
 import cookieParser from 'cookie-parser';
 import rateLimit from 'express-rate-limit';
 import passport from 'passport';
-import dotenv from 'dotenv';
 
 import { connectDB } from './config/db.js';
 import { configurePassport } from './config/passport.js';
@@ -16,8 +18,6 @@ import dashboardRoutes from './routes/dashboard.routes.js';
 import calendarRoutes from './routes/calendar.routes.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { notFound } from './middleware/notFound.js';
-
-dotenv.config();
 
 const app = express();
 
