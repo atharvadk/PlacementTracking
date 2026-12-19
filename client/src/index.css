@@ -8,12 +8,41 @@
 
 html {
   scroll-behavior: smooth;
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+:root {
+  --canvas: 242 245 248;
+  --ink: 22 32 43;
+  --surface: 255 255 255;
+  --shell: 230 237 244;
+  --shell-text: 30 41 59;
+  --accent: 15 118 110;
+  --accent-text: 255 255 255;
+  --toast-background: 18 24 32;
+  --toast-text: 241 245 249;
+}
+
+html.dark {
+  --canvas: 11 16 21;
+  --ink: 226 232 240;
+  --surface: 18 24 32;
+  --shell: 11 16 21;
+  --shell-text: 226 232 240;
+  --accent: 20 184 166;
+  --accent-text: 11 16 21;
+  --toast-background: 18 24 32;
 }
 
 body {
   font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
   @apply bg-canvas text-ink dark:bg-gray-950 dark:text-gray-100;
   min-height: 100vh;
+  transition: background-color 180ms ease, color 180ms ease;
 }
 
 ::-webkit-scrollbar {
@@ -34,7 +63,7 @@ body {
 }
 
 input, select, textarea {
-  @apply bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100;
+  @apply border-gray-300 bg-surface text-gray-900 dark:border-gray-700 dark:text-gray-100;
 }
 
 input:focus, select:focus, textarea:focus {
@@ -43,15 +72,19 @@ input:focus, select:focus, textarea:focus {
 
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center px-4 py-2 rounded-md font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center rounded-md px-4 py-2 font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-primary {
     @apply btn bg-primary-600 text-white hover:bg-primary-700 focus:ring-primary-500;
   }
 
+  .btn-accent {
+    @apply btn bg-accent text-accent-text hover:brightness-95 focus:ring-primary-500;
+  }
+
   .btn-secondary {
-    @apply btn bg-gray-100 text-gray-900 hover:bg-gray-200 focus:ring-gray-500 dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600;
+    @apply btn border border-gray-200 bg-surface text-gray-700 hover:bg-gray-100 focus:ring-primary-500 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800;
   }
 
   .btn-danger {
@@ -63,7 +96,7 @@ input:focus, select:focus, textarea:focus {
   }
 
   .input {
-    @apply w-full px-4 py-2.5 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 transition-shadow focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent;
+    @apply w-full rounded-md border border-gray-300 bg-surface px-4 py-2.5 text-gray-900 placeholder-gray-500 transition-shadow focus:border-transparent focus:outline-none focus:ring-2 focus:ring-primary-500 dark:border-gray-700 dark:text-gray-100 dark:placeholder-gray-400;
   }
 
   .label {
@@ -71,7 +104,13 @@ input:focus, select:focus, textarea:focus {
   }
 
   .card {
-    @apply bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 overflow-hidden;
+    @apply overflow-hidden rounded-lg border border-gray-200 dark:border-gray-800;
+    background-color: rgb(var(--surface));
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px rgb(15 23 42 / 0.05);
+  }
+
+  html.dark .card {
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.24), 0 10px 24px rgb(0 0 0 / 0.18);
   }
 
   .badge {
@@ -79,7 +118,7 @@ input:focus, select:focus, textarea:focus {
   }
 
   .badge-active {
-    @apply badge bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200;
+    @apply badge bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200;
   }
 
   .badge-rejected {
@@ -87,7 +126,7 @@ input:focus, select:focus, textarea:focus {
   }
 
   .badge-selected {
-    @apply badge bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200;
+    @apply badge bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200;
   }
 
   .badge-pending {
@@ -95,7 +134,7 @@ input:focus, select:focus, textarea:focus {
   }
 
   .badge-cleared {
-    @apply badge bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200;
+    @apply badge bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200;
   }
 
   .badge-failed {

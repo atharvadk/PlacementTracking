@@ -5,7 +5,10 @@ import { BrowserRouter } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import App from './App';
 import { store } from './store';
+import { applyTheme, getInitialTheme } from './utils/theme';
 import './index.css';
+
+applyTheme(getInitialTheme(), false);
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
@@ -17,15 +20,15 @@ ReactDOM.createRoot(document.getElementById('root')).render(
           toastOptions={{
             duration: 4000,
             style: {
-              background: '#1c2822',
-              color: '#f9fafb',
+              background: 'rgb(var(--toast-background))',
+              color: 'rgb(var(--toast-text))',
               borderRadius: '0.5rem',
               padding: '1rem',
             },
             success: {
               iconTheme: {
-                primary: '#10b981',
-                secondary: '#f9fafb',
+                primary: '#64748b',
+                secondary: 'rgb(var(--toast-background))',
               },
             },
             error: {

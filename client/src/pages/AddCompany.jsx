@@ -272,7 +272,7 @@ export default function AddCompany() {
           </button>
           <button
             type="submit"
-            className="btn-primary gap-2"
+            className="btn-accent gap-2"
             disabled={isSubmitting || (Boolean(formData.driveDate) && calendarConnected !== true)}
           >
             {isSubmitting ? (

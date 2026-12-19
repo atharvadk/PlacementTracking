@@ -79,7 +79,7 @@
 - [ ] Verify the account navigation and Calendar-access UI in the authenticated app; browser testing was unavailable because the local frontend/API origins did not share the configured CORS origin.
 
 ### Current Worktree: Login and Dashboard Visual Refresh
-- [x] Replaced the default Inter/blue treatment with a warm paper, forest, and rust palette plus DM Sans and a non-italic display serif; carried the tokens through shared surfaces and navigation.
+- [x] Kept the DM Sans and DM Serif Display fonts; the earlier color treatment has been superseded by the Slate & Teal theme below.
 - [x] Reworked Google sign-in into a responsive split layout with product-specific copy and a clear OAuth action, without invented testimonials or unsupported policy links.
 - [x] Replaced the dashboard's generic stat-card grid with a compact selectable week calendar, selected-day drive links, a placement summary, and recent application rows.
 - [x] Added loading/error/empty states for scheduled drives and dashboard stats; removed duplicate dashboard data fetches.
@@ -94,6 +94,16 @@
 - [x] Removed click propagation blocking from calendar event labels so selecting a visible drive opens its date's details modal.
 - [x] Browser-verified with mocked API data: calendar fits at 1280x800 desktop, 390x844 phone, and 820x1024 tablet; month navigation and a two-drive modal work; drawer surface and navigation are visible at phone/tablet sizes without horizontal overflow.
 - [ ] Verify the calendar and drawer on real devices, with the user's active theme and live company data.
+
+### Current Worktree: Slate & Teal Theme
+- [x] Set the light palette to a `#F2F5F8` canvas and white cards; set dark mode to `#0B1015` canvas and `#121820` cards.
+- [x] Set the teal accent to `#0F766E` in light mode and `#14B8A6` in dark mode, reserved for the PT mark, active navigation, selected dashboard date, and Add Company actions.
+- [x] Added subtle slate borders and ambient card shadows; kept the existing DM Sans and DM Serif Display fonts.
+- [x] Updated About & Integrations with the same display heading, layered section headers, canvas-tinted inset panels, and neutral status treatments; no teal accent is used on that page.
+- [x] Kept a theme toggle on login and in the application header; first visit defaults to light regardless of OS preference, while explicit choices persist.
+- [x] Production build passes. Browser checks confirmed the exact light/dark canvas, card, and teal values; light is the first-run mode with OS dark enabled; a dark choice persists after reload; and the 390px login view has no horizontal overflow.
+- [x] Key text/accent contrast pairs meet WCAG AA: light teal button 5.47:1, dark teal button 7.68:1, and muted slate text on each canvas 4.69:1 light / 7.45:1 dark.
+- [ ] Verify all authenticated pages in both themes with live API access; the local API CORS allowlist currently prevents testing from an alternate preview port.
 
 ## 📋 In Progress
 - [ ] Test end-to-end flow with live Google OAuth (login → add company → Calendar sync and revoke/reconnect)

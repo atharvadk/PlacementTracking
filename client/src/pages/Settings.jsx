@@ -80,17 +80,17 @@ export default function Settings() {
   ];
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
+    <div className="mx-auto max-w-4xl space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">About & Integrations</h1>
-        <p className="text-gray-500 dark:text-gray-400 mt-1">
+        <h1 className="font-display text-3xl leading-tight text-ink sm:text-4xl">About & Integrations</h1>
+        <p className="mt-2 text-gray-600 dark:text-gray-400">
           Manage your account preferences and integrations
         </p>
       </div>
 
       <div className="card">
-        <div className="p-4 border-b border-gray-200 dark:border-gray-700">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+        <div className="border-b border-gray-200 bg-gray-50/80 p-4 dark:border-gray-700 dark:bg-gray-800/40">
+          <h2 className="flex items-center gap-2 text-lg font-semibold text-ink">
             <BuildingOfficeIcon className="h-5 w-5 text-primary-600 dark:text-primary-400" />
             Profile
           </h2>
@@ -99,7 +99,7 @@ export default function Settings() {
           <div className="flex items-center gap-4 mb-6">
             <UserAvatar user={user} className="h-20 w-20 rounded-full bg-gray-100 dark:bg-gray-700" />
             <div>
-              <h3 className="text-lg font-medium text-gray-900 dark:text-white">{user?.name || 'Google account'}</h3>
+              <h3 className="text-lg font-medium text-ink">{user?.name || 'Google account'}</h3>
               <p className="text-gray-500 dark:text-gray-400">{user?.email}</p>
             </div>
           </div>
@@ -161,8 +161,8 @@ export default function Settings() {
       </div>
 
       <div className="card">
-        <div className="p-4 border-b border-gray-200 dark:border-gray-700">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+        <div className="border-b border-gray-200 bg-gray-50/80 p-4 dark:border-gray-700 dark:bg-gray-800/40">
+          <h2 className="flex items-center gap-2 text-lg font-semibold text-ink">
             <CalendarDaysIcon className="h-5 w-5 text-primary-600 dark:text-primary-400" />
             Google Calendar Integration
           </h2>
@@ -171,28 +171,28 @@ export default function Settings() {
           <div className={cn(
             'flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4 rounded-lg border',
             calendarConnected
-              ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800'
+              ? 'bg-canvas dark:bg-gray-800/50 border-gray-200 dark:border-gray-700'
               : checkingCalendarAccess
-                ? 'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800'
+                ? 'bg-canvas dark:bg-gray-800/50 border-gray-200 dark:border-gray-700'
                 : 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800'
           )}>
             <div className="flex items-center gap-3">
               <div className={cn(
                 'p-2 rounded-lg',
                 calendarConnected
-                  ? 'bg-green-100 dark:bg-green-900/30'
+                  ? 'bg-gray-100 dark:bg-gray-800'
                   : checkingCalendarAccess
-                    ? 'bg-blue-100 dark:bg-blue-900/30'
+                    ? 'bg-gray-100 dark:bg-gray-800'
                     : 'bg-amber-100 dark:bg-amber-900/30'
               )}>
                 {calendarConnected
-                  ? <CheckCircleIcon className="h-5 w-5 text-green-600 dark:text-green-400" />
+                  ? <CheckCircleIcon className="h-5 w-5 text-primary-600 dark:text-primary-300" />
                   : checkingCalendarAccess
-                    ? <ArrowPathIcon className="h-5 w-5 animate-spin text-blue-600 dark:text-blue-400" />
+                    ? <ArrowPathIcon className="h-5 w-5 animate-spin text-primary-600 dark:text-primary-300" />
                     : <XCircleIcon className="h-5 w-5 text-amber-600 dark:text-amber-400" />}
               </div>
               <div>
-                <h3 className="font-medium text-gray-900 dark:text-white">
+                <h3 className="font-medium text-ink">
                   {checkingCalendarAccess
                     ? 'Checking Google Calendar access'
                     : calendarConnected
@@ -238,25 +238,25 @@ export default function Settings() {
           </div>
 
           <div className="space-y-3">
-            <h4 className="font-medium text-gray-900 dark:text-white">Sync Behavior</h4>
+            <h4 className="font-medium text-ink">Sync Behavior</h4>
             <div className="space-y-2 text-sm text-gray-600 dark:text-gray-400">
-              <div className="flex items-center gap-2 p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
+              <div className="flex items-center gap-2 rounded-lg border border-gray-200 bg-canvas p-3 dark:border-gray-700 dark:bg-gray-800/50">
                 <InformationCircleIcon className="h-5 w-5 text-primary-600 dark:text-primary-400 flex-shrink-0" />
                 <span>Events created: "Placement Drive: &#123;Company Name&#125;"</span>
               </div>
-              <div className="flex items-center gap-2 p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
+              <div className="flex items-center gap-2 rounded-lg border border-gray-200 bg-canvas p-3 dark:border-gray-700 dark:bg-gray-800/50">
                 <BellIcon className="h-5 w-5 text-primary-600 dark:text-primary-400 flex-shrink-0" />
                 <span>Reminder: 1 day before drive date</span>
               </div>
-              <div className="flex items-center gap-2 p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
+              <div className="flex items-center gap-2 rounded-lg border border-gray-200 bg-canvas p-3 dark:border-gray-700 dark:bg-gray-800/50">
                 <ClockIcon className="h-5 w-5 text-primary-600 dark:text-primary-400 flex-shrink-0" />
                 <span>Additional reminder: 1 hour before (if time specified)</span>
               </div>
-              <div className="flex items-center gap-2 p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
+              <div className="flex items-center gap-2 rounded-lg border border-gray-200 bg-canvas p-3 dark:border-gray-700 dark:bg-gray-800/50">
                 <ArrowPathIcon className="h-5 w-5 text-primary-600 dark:text-primary-400 flex-shrink-0" />
                 <span>Auto-sync on date/time changes</span>
               </div>
-              <div className="flex items-center gap-2 p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
+              <div className="flex items-center gap-2 rounded-lg border border-gray-200 bg-canvas p-3 dark:border-gray-700 dark:bg-gray-800/50">
                 <XCircleIcon className="h-5 w-5 text-primary-600 dark:text-primary-400 flex-shrink-0" />
                 <span>Events removed when drive marked rejected/selected</span>
               </div>
@@ -266,60 +266,60 @@ export default function Settings() {
       </div>
 
       <div className="card">
-        <div className="p-4 border-b border-gray-200 dark:border-gray-700">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+        <div className="border-b border-gray-200 bg-gray-50/80 p-4 dark:border-gray-700 dark:bg-gray-800/40">
+          <h2 className="flex items-center gap-2 text-lg font-semibold text-ink">
             <ShieldCheckIcon className="h-5 w-5 text-primary-600 dark:text-primary-400" />
             Data & Privacy
           </h2>
         </div>
         <div className="p-6 space-y-4">
-          <div className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
+          <div className="flex items-center justify-between rounded-lg border border-gray-200 bg-canvas p-4 dark:border-gray-700 dark:bg-gray-800/50">
             <div>
-              <h3 className="font-medium text-gray-900 dark:text-white">Minimal Data Retention</h3>
+              <h3 className="font-medium text-ink">Minimal Data Retention</h3>
               <p className="text-sm text-gray-500 dark:text-gray-400">
                 Rejected drives only store: company name, final status, rejection date
               </p>
             </div>
-            <ShieldCheckIcon className="h-6 w-6 text-green-600 dark:text-green-400" />
+            <ShieldCheckIcon className="h-6 w-6 text-primary-600 dark:text-primary-300" />
           </div>
 
-          <div className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
+          <div className="flex items-center justify-between rounded-lg border border-gray-200 bg-canvas p-4 dark:border-gray-700 dark:bg-gray-800/50">
             <div>
-              <h3 className="font-medium text-gray-900 dark:text-white">Encrypted Tokens</h3>
+              <h3 className="font-medium text-ink">Encrypted Tokens</h3>
               <p className="text-sm text-gray-500 dark:text-gray-400">
                 Google OAuth tokens encrypted at rest with AES-256
               </p>
             </div>
-            <ShieldCheckIcon className="h-6 w-6 text-green-600 dark:text-green-400" />
+            <ShieldCheckIcon className="h-6 w-6 text-primary-600 dark:text-primary-300" />
           </div>
 
-          <div className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
+          <div className="flex items-center justify-between rounded-lg border border-gray-200 bg-canvas p-4 dark:border-gray-700 dark:bg-gray-800/50">
             <div>
-              <h3 className="font-medium text-gray-900 dark:text-white">Local-First</h3>
+              <h3 className="font-medium text-ink">Local-First</h3>
               <p className="text-sm text-gray-500 dark:text-gray-400">
                 All data stored in your MongoDB database, no third-party analytics
               </p>
             </div>
-            <ShieldCheckIcon className="h-6 w-6 text-green-600 dark:text-green-400" />
+            <ShieldCheckIcon className="h-6 w-6 text-primary-600 dark:text-primary-300" />
           </div>
         </div>
       </div>
 
       <div className="card">
-        <div className="p-4 border-b border-gray-200 dark:border-gray-700">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+        <div className="border-b border-gray-200 bg-gray-50/80 p-4 dark:border-gray-700 dark:bg-gray-800/40">
+          <h2 className="flex items-center gap-2 text-lg font-semibold text-ink">
             <InformationCircleIcon className="h-5 w-5 text-primary-600 dark:text-primary-400" />
             About
           </h2>
         </div>
         <div className="p-6 space-y-4 text-sm text-gray-600 dark:text-gray-400">
           <div>
-            <h3 className="font-medium text-gray-900 dark:text-white mb-2">Placement Tracker v1.0</h3>
+            <h3 className="mb-2 font-medium text-ink">Placement Tracker v1.0</h3>
             <p>A MERN stack application for tracking placement and internship applications.</p>
           </div>
           <div className="grid grid-cols-2 gap-4">
-            <div className="p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
-              <h4 className="font-medium text-gray-900 dark:text-white mb-1">Tech Stack</h4>
+            <div className="rounded-lg border border-gray-200 bg-canvas p-3 dark:border-gray-700 dark:bg-gray-800/50">
+              <h4 className="mb-1 font-medium text-ink">Tech Stack</h4>
               <ul className="space-y-1 text-xs">
                 <li>React 18 + Vite</li>
                 <li>Redux Toolkit</li>
@@ -330,8 +330,8 @@ export default function Settings() {
                 <li>Google Calendar API</li>
               </ul>
             </div>
-            <div className="p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
-              <h4 className="font-medium text-gray-900 dark:text-white mb-1">Features</h4>
+            <div className="rounded-lg border border-gray-200 bg-canvas p-3 dark:border-gray-700 dark:bg-gray-800/50">
+              <h4 className="mb-1 font-medium text-ink">Features</h4>
               <ul className="space-y-1 text-xs">
                 <li>Company & drive tracking</li>
                 <li>Multi-round management</li>

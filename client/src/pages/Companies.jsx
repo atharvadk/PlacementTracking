@@ -90,7 +90,7 @@ export default function Companies({ archivedOnly = false }) {
               : 'Manage your placement and internship applications'}
           </p>
         </div>
-        <Link to="/companies/new" className="btn-primary gap-2">
+        <Link to="/companies/new" className="btn-accent gap-2">
           <PlusIcon className="h-5 w-5" />
           Add Company
         </Link>
@@ -164,7 +164,7 @@ export default function Companies({ archivedOnly = false }) {
                 ? 'Try adjusting your filters or search term'
                 : 'Get started by adding your first company'}
             </p>
-            <Link to="/companies/new" className="btn-primary inline-flex gap-2">
+            <Link to="/companies/new" className="btn-accent inline-flex gap-2">
               <PlusIcon className="h-5 w-5" />
               Add Company
             </Link>
@@ -194,11 +194,7 @@ export default function Companies({ archivedOnly = false }) {
                         <p className="text-sm text-gray-500 dark:text-gray-400">{getRelativeTime(company.createdAt)}</p>
                       </td>
                       <td className="px-4 py-4">
-                        <span className={cn(
-                          'badge',
-                          company.type === 'oncampus' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' :
-                          'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300'
-                        )}>
+                        <span className="badge bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200">
                           {getStatusLabel(company.type)}
                         </span>
                       </td>
@@ -230,7 +226,7 @@ export default function Companies({ archivedOnly = false }) {
                         <span className="text-sm text-gray-700 dark:text-gray-300">
                           {company.rounds?.length || 0} rounds
                           {company.rounds?.some(r => r.status === 'cleared') && (
-                            <span className="ml-1 text-green-600 dark:text-green-400">✓</span>
+                            <span className="ml-1 text-primary-600 dark:text-primary-300">✓</span>
                           )}
                         </span>
                       </td>

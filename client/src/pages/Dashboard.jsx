@@ -61,7 +61,7 @@ export default function Dashboard() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
-      <header className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+      <header className="flex flex-col gap-5 rounded-lg border border-gray-200 bg-surface p-5 shadow-sm sm:flex-row sm:items-end sm:justify-between sm:p-6 dark:border-gray-800">
         <div>
           <p className="text-sm font-medium text-primary-700 dark:text-primary-300">
             {format(new Date(), 'EEEE, MMMM d')}
@@ -73,7 +73,7 @@ export default function Dashboard() {
             Your applications and upcoming drives, in one place.
           </p>
         </div>
-        <Link to="/companies/new" className="btn-primary min-h-11 shrink-0 gap-2 self-start sm:self-auto">
+        <Link to="/companies/new" className="btn-accent min-h-11 shrink-0 gap-2 self-start sm:self-auto">
           <PlusIcon className="h-5 w-5" aria-hidden="true" />
           Add company
         </Link>
@@ -84,7 +84,7 @@ export default function Dashboard() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 id="week-calendar-heading" className="flex items-center gap-2 text-lg font-semibold text-ink dark:text-white">
-                <CalendarDaysIcon className="h-5 w-5 text-primary-700 dark:text-primary-300" aria-hidden="true" />
+                <CalendarDaysIcon className="h-5 w-5 text-gray-500 dark:text-gray-400" aria-hidden="true" />
                 This week
               </h2>
               <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400">
@@ -115,7 +115,7 @@ export default function Dashboard() {
                   className={cn(
                     'flex min-h-[68px] flex-col items-center justify-center gap-1 rounded-md border text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2',
                     isSelected
-                      ? 'border-primary-700 bg-primary-700 text-white'
+                      ? 'border-accent bg-accent text-accent-text'
                       : isToday(day)
                         ? 'border-primary-400 bg-primary-50 text-primary-800 hover:border-primary-600 dark:border-primary-600 dark:bg-primary-900/30 dark:text-primary-200'
                         : 'border-gray-200 bg-white text-gray-600 hover:border-primary-400 hover:bg-primary-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-primary-900/30'
@@ -127,7 +127,7 @@ export default function Dashboard() {
                     aria-hidden="true"
                     className={cn(
                       'h-1 w-1 rounded-full',
-                      dayDrives.length ? (isSelected ? 'bg-white' : 'bg-accent') : 'invisible'
+                      dayDrives.length ? (isSelected ? 'bg-accent-text' : 'bg-gray-400 dark:bg-gray-500') : 'invisible'
                     )}
                   />
                 </button>
@@ -275,7 +275,7 @@ export default function Dashboard() {
                 Add a company to start tracking its rounds and drive dates.
               </p>
             </div>
-            <Link to="/companies/new" className="btn-secondary gap-2">
+            <Link to="/companies/new" className="btn-accent gap-2">
               <PlusIcon className="h-4 w-4" aria-hidden="true" />
               Add company
             </Link>

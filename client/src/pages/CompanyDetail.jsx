@@ -220,11 +220,7 @@ export default function CompanyDetail() {
         <div className="flex-1">
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{selectedCompany.name}</h1>
           <div className="flex items-center gap-4 mt-1 text-sm text-gray-500 dark:text-gray-400">
-            <span className={cn(
-              'badge',
-              selectedCompany.type === 'oncampus' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' :
-              'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300'
-            )}>
+            <span className="badge bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200">
               {getStatusLabel(selectedCompany.type)}
             </span>
             <span className={cn(getStatusBadge(selectedCompany.status))}>
@@ -487,7 +483,7 @@ export default function CompanyDetail() {
               {selectedCompany.calendarEventId && (
                 <div>
                   <dt className="text-sm text-gray-500 dark:text-gray-400">Calendar</dt>
-                  <dd className="text-green-600 dark:text-green-400 flex items-center gap-1">
+                  <dd className="text-primary-600 dark:text-primary-300 flex items-center gap-1">
                     <CheckCircleIcon className="h-4 w-4" />
                     Synced
                   </dd>
@@ -672,7 +668,7 @@ export default function CompanyDetail() {
 function RoundCard({ round, onStatusChange, onEdit, onDelete, isEditing, editForm, setEditForm, handleUpdate, cancelEdit, isCompleted }) {
   const statusColors = {
     pending: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300',
-    cleared: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
+    cleared: 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200',
     failed: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300',
   };
 
@@ -745,7 +741,7 @@ function RoundCard({ round, onStatusChange, onEdit, onDelete, isEditing, editFor
             <p className="mt-1 text-sm text-gray-600 dark:text-gray-400 italic">{round.notes}</p>
           )}
           {round.clearedAt && (
-            <p className="mt-1 text-xs text-green-600 dark:text-green-400">
+            <p className="mt-1 text-xs text-primary-600 dark:text-primary-300">
               Cleared on {formatDate(round.clearedAt)}
             </p>
           )}
@@ -755,7 +751,7 @@ function RoundCard({ round, onStatusChange, onEdit, onDelete, isEditing, editFor
             <>
               <button
                 onClick={() => onStatusChange(round._id, 'cleared')}
-                className="btn-ghost p-1.5 text-green-600 hover:bg-green-50 dark:hover:bg-green-900/30"
+                className="btn-ghost p-1.5 text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
                 title="Mark as cleared"
               >
                 <CheckCircleIcon className="h-5 w-5" />

@@ -231,7 +231,7 @@ export default function CalendarView() {
           <p className="text-gray-500 dark:text-gray-400 mb-6">
             Add companies with drive dates to see them on the calendar
           </p>
-          <a href="/companies/new" className="btn-primary inline-flex gap-2">
+          <a href="/companies/new" className="btn-accent inline-flex gap-2">
             <PlusIcon className="h-5 w-5" />
             Add Company
           </a>
@@ -251,10 +251,7 @@ export default function CalendarView() {
               <div key={company._id} className="p-4 hover:bg-gray-50 dark:hover:bg-gray-700/50">
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-center gap-3 flex-1 min-w-0">
-                    <div className={cn(
-                      'p-2 rounded-lg flex-shrink-0',
-                      company.type === 'oncampus' ? 'bg-green-100 dark:bg-green-900/30' : 'bg-purple-100 dark:bg-purple-900/30'
-                    )}>
+                    <div className="flex-shrink-0 rounded-lg bg-gray-100 p-2 dark:bg-gray-800">
                       <BuildingOfficeIcon className="h-5 w-5 text-gray-600 dark:text-gray-400" />
                     </div>
                     <div className="min-w-0">

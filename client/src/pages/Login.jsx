@@ -1,5 +1,6 @@
-import { ArrowRightIcon, CalendarDaysIcon } from '@heroicons/react/24/outline';
+import { ArrowRightIcon } from '@heroicons/react/24/outline';
 import { googleAuthUrl } from '../hooks/useCalendarAccess';
+import ThemeToggle from '../components/ThemeToggle';
 
 function GoogleMark() {
   return (
@@ -15,8 +16,8 @@ function GoogleMark() {
 function BrandMark() {
   return (
     <div className="flex items-center gap-3">
-      <span className="flex h-10 w-10 items-center justify-center rounded-md bg-primary-600 text-white">
-        <CalendarDaysIcon className="h-5 w-5" aria-hidden="true" />
+      <span className="flex h-10 w-10 items-center justify-center rounded-md bg-accent text-sm font-bold text-accent-text">
+        PT
       </span>
       <span className="font-semibold tracking-tight text-ink">Placement Tracker</span>
     </div>
@@ -33,20 +34,23 @@ export default function Login() {
       <div className="grid min-h-screen lg:grid-cols-[1.05fr_0.95fr]">
         <main className="order-1 flex min-h-[440px] items-center justify-center px-6 py-12 sm:px-10 lg:order-2 lg:min-h-screen lg:px-14">
           <div className="w-full max-w-md">
-            <div className="mb-12 lg:hidden">
-              <BrandMark />
+            <div className="mb-12 flex items-center justify-between lg:justify-end">
+              <div className="lg:hidden">
+                <BrandMark />
+              </div>
+              <ThemeToggle />
             </div>
 
             <h1 className="font-display text-4xl leading-tight text-ink sm:text-5xl">
               Sign in to continue
             </h1>
-            <p className="mt-4 max-w-sm leading-7 text-gray-600">
+            <p className="mt-4 max-w-sm leading-7 text-gray-600 dark:text-gray-300">
               Use your Google account to keep your applications, interview rounds, and drive dates together.
             </p>
 
             <button
               onClick={handleGoogleLogin}
-              className="mt-9 flex min-h-14 w-full items-center justify-between rounded-md border border-gray-300 bg-white px-5 text-left font-semibold text-ink transition-colors hover:border-primary-600 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2"
+              className="mt-9 flex min-h-14 w-full items-center justify-between rounded-md border border-gray-300 bg-surface px-5 text-left font-semibold text-ink transition-colors hover:border-primary-600 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 dark:border-gray-700 dark:hover:bg-gray-800"
               type="button"
             >
               <span className="flex items-center gap-3">
@@ -56,23 +60,23 @@ export default function Login() {
               <ArrowRightIcon className="h-5 w-5 text-gray-500" aria-hidden="true" />
             </button>
 
-            <p className="mt-5 text-sm leading-6 text-gray-500">
+            <p className="mt-5 text-sm leading-6 text-gray-500 dark:text-gray-400">
               Calendar access can be managed later from About &amp; Integrations.
             </p>
 
-            <div className="mt-10 border-t border-gray-200 pt-5">
-              <p className="text-xs leading-5 text-gray-500">
+            <div className="mt-10 border-t border-gray-200 pt-5 dark:border-gray-700">
+              <p className="text-xs leading-5 text-gray-500 dark:text-gray-400">
                 By continuing, Google will ask you to review the permissions this app needs.
               </p>
             </div>
           </div>
         </main>
 
-        <section className="order-2 flex min-h-[360px] flex-col bg-ink px-6 py-8 text-white sm:px-10 lg:order-1 lg:min-h-screen lg:px-16 lg:py-10">
+        <section className="order-2 flex min-h-[360px] flex-col bg-gray-900 px-6 py-8 text-white sm:px-10 lg:order-1 lg:min-h-screen lg:px-16 lg:py-10">
           <div className="hidden lg:block">
             <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-md bg-primary-500 text-white">
-                <CalendarDaysIcon className="h-5 w-5" aria-hidden="true" />
+              <span className="flex h-10 w-10 items-center justify-center rounded-md bg-accent text-sm font-bold text-accent-text">
+                PT
               </span>
               <span className="font-semibold tracking-tight">Placement Tracker</span>
             </div>

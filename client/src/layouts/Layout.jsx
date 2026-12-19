@@ -8,6 +8,7 @@ import { logout } from '../store/features/auth/authSlice';
 import { toggleSidebar, closeMobileMenu, toggleMobileMenu } from '../store/features/ui/uiSlice';
 import { cn, getRelativeTime } from '../utils/format';
 import toast from 'react-hot-toast';
+import ThemeToggle from '../components/ThemeToggle';
 
 const navigation = [
   { name: 'Dashboard', href: '/dashboard', icon: HomeIcon },
@@ -60,7 +61,7 @@ export default function Layout() {
               leaveFrom="translate-x-0"
               leaveTo="-translate-x-full"
             >
-              <Dialog.Panel className="relative mr-16 flex w-full max-w-xs flex-1 bg-[#fbfaf7] shadow-xl dark:bg-gray-900">
+              <Dialog.Panel className="relative mr-16 flex w-full max-w-xs flex-1 bg-shell text-shell-text shadow-xl dark:bg-shell">
                 <Transition.Child
                   as={Fragment}
                   enter="ease-in-out duration-300"
@@ -85,7 +86,7 @@ export default function Layout() {
       </Transition.Root>
 
       <div className={cn(sidebarOpen ? 'lg:pl-64' : 'lg:pl-20')}>
-        <header className="sticky top-0 z-40 flex h-16 items-center gap-4 border-b border-gray-200 bg-[#fbfaf7] px-4 dark:border-gray-800 dark:bg-gray-900">
+        <header className="sticky top-0 z-40 flex h-16 items-center gap-4 border-b border-gray-200 bg-surface px-4 dark:border-gray-800">
           <button
             type="button"
             className="lg:hidden p-2 -ml-2 rounded-lg text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700"
@@ -109,6 +110,7 @@ export default function Layout() {
           <div className="flex-1" />
 
           <div className="flex items-center gap-3">
+            <ThemeToggle />
             <div className="hidden sm:flex items-center gap-2 text-primary-800 dark:text-primary-200">
               <CalendarDaysIcon className="h-4 w-4" />
               <span className="text-sm font-semibold">Placement Tracker</span>
@@ -138,7 +140,7 @@ export default function Layout() {
 
       <aside
         className={cn(
-          'hidden lg:block fixed inset-y-0 left-0 z-30 border-r border-gray-200 bg-[#fbfaf7] transition-[width] duration-300 ease-in-out dark:border-gray-800 dark:bg-gray-900',
+          'hidden lg:block fixed inset-y-0 left-0 z-30 border-r border-gray-200 bg-shell transition-[width] duration-300 ease-in-out dark:border-gray-800 dark:bg-shell',
           sidebarOpen ? 'w-64' : 'w-20'
         )}
         aria-label="Sidebar"
@@ -155,11 +157,11 @@ function SidebarContent({ collapsed = false }) {
   const DEFAULT_PORTAL_URL = 'https://tpo.vierp.in/';
 
   const linkClass = (isActive) =>
-    `flex items-center rounded-md py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 ${
+    `flex items-center rounded-md py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 focus-visible:ring-offset-shell ${
       collapsed ? 'justify-center px-2' : 'gap-3 px-3'
     } ${
       isActive
-        ? 'bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-300'
+        ? 'bg-accent text-accent-text'
         : 'text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700'
     }`;
 
@@ -169,7 +171,7 @@ function SidebarContent({ collapsed = false }) {
         'flex h-16 items-center gap-3 border-b border-gray-200 px-4 dark:border-gray-800',
         collapsed && 'justify-center px-2'
       )}>
-        <div className="flex h-10 w-10 items-center justify-center rounded-md bg-primary-700 text-sm font-bold tracking-tight text-white">
+        <div className="flex h-10 w-10 items-center justify-center rounded-md bg-accent text-sm font-bold tracking-tight text-accent-text">
           PT
         </div>
         {!collapsed && <span className="whitespace-nowrap text-lg font-semibold text-ink dark:text-white">Placement Tracker</span>}
