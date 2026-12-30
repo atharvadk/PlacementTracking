@@ -44,6 +44,11 @@ const limiter = rateLimit({
   message: { error: 'Too many requests, please try again later' },
   skip: (req) => req.path.startsWith('/auth/')
 });
+// API responses can contain user-specific data and authentication cookies.
+app.use('/api/', (req, res, next) => {
+  res.set('Cache-Control', 'private, no-store');
+  next();
+});
 app.use('/api/', limiter);
 
 app.use(passport.initialize());
