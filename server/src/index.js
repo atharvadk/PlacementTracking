@@ -12,6 +12,7 @@ import passport from 'passport';
 
 import { connectDB } from './config/db.js';
 import { configurePassport } from './config/passport.js';
+import { resolveGoogleCallbackUrl } from './config/oauthCallback.js';
 import authRoutes from './routes/auth.routes.js';
 import companyRoutes from './routes/company.routes.js';
 import dashboardRoutes from './routes/dashboard.routes.js';
@@ -46,6 +47,8 @@ const limiter = rateLimit({
 app.use('/api/', limiter);
 
 app.use(passport.initialize());
+process.env.GOOGLE_CALLBACK_URL = resolveGoogleCallbackUrl(process.env);
+console.log('Google OAuth callback:', process.env.GOOGLE_CALLBACK_URL);
 configurePassport(passport);
 
 app.get('/api/health', (req, res) => {
